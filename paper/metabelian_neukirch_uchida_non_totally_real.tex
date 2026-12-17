@@ -1,0 +1,557 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs,needspace}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={The Metabelian Galois Group Determines Every Non-Totally-Real Number Field},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\frenchspacing
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\theoremstyle{definition}
+\newcommand{\stmtname}{}
+\newtheorem*{stmtplain}{\stmtname}
+\newenvironment{stmt}[1]{\renewcommand{\stmtname}{#1}\begin{stmtplain}}{\end{stmtplain}}
+
+\title[The metabelian Neukirch--Uchida theorem]{The Metabelian Galois Group Determines Every Non-Totally-Real Number Field}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11R32; Secondary 11R23, 11R37, 11J86}
+\keywords{anabelian geometry, Neukirch--Uchida theorem, metabelian Galois groups, Iwasawa theory, $\ell$-adic logarithms, Bauer's theorem}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let \(K\) and \(L\) be algebraic number fields, and let \(G_K^m\) and \(G_L^m\) denote the maximal \(m\)-step solvable quotients of their absolute Galois groups. Answering Question 1 of Sa\"{\i}di and Tamagawa (J. Reine Angew. Math. 789, 2022) for all non-totally-real number fields, we prove unconditionally that if \(K\) is not totally real (or more generally if the maximal pro-\(\ell\) abelian torsion-free quotient \(\Gamma_\ell(K)\) of \(G_K^1\) has \(\mathbb{Z}_\ell\)-rank at least \(2\) for some odd prime \(\ell\)), then any isomorphism of profinite groups \(G_K^2 \xrightarrow{\sim} G_L^2\) implies a field isomorphism \(K \cong L\). This sharpens Sa\"{\i}di and Tamagawa's \(3\)-step solvable Neukirch--Uchida theorem to depth \(m = 2\) for all non-totally-real number fields, drawing a sharp boundary with the counterexamples of Onabe, Angelakis--Stevenhagen (\(G_K^1\)), and Koymans--Pagano (\(2\)-step nilpotent quotients) for imaginary quadratic fields. For arbitrary number fields \(K\) (including totally real fields), we also show unconditionally, without assuming Leopoldt's conjecture, that \(G_K^2\) determines the signature \((r_1(K), r_2(K))\), the degree \([K:\mathbb{Q}]\), and the archimedean decomposition groups modulo squares in \(G_K^1/(G_K^1)^2\). Combining these two theorems via CM quadratic extensions yields a direct proof of the full \(3\)-step solvable Neukirch--Uchida theorem (\(G_K^3 \cong G_L^3 \implies K \cong L\)) for all number fields that avoids the Dirichlet \(L\)-series characterization of Cornelissen, de Smit, Li, Marcolli, and Smit (as does the alternative proof of Sa\"{\i}di and Tamagawa). The proof analyzes height-\(1\) cyclotomic annihilator modules in multivariable Iwasawa theory, bounds the prime fibers of Frobenius lines uniformly by combining self-adjoint Hecke idempotents with the \(\ell\)-adic Waldschmidt--Masser rank theorem for matrices of \(\ell\)-adic logarithms, recovers pro-\(q\) decomposition and inertia groups by a subgroup-covering and compactness argument, and concludes with Bauer's theorem and cyclic \(q\)-extensions ramified at a single prime. Selected group-theoretic, linear-algebraic and combinatorial steps of these proofs are formalized in Lean.\footnotemark
+\end{abstract}
+\footnotetext{We formalize in Lean 4, with checks by lake comparator using nanoda 0.4.32, selected group-theoretic, linear-algebraic and combinatorial steps of the proofs; the arithmetic of number fields on which the proofs also rest (class field theory, Iwasawa theory, the Chebotarev density theorem, the theorem of Waldschmidt \cite{Wal81} and Bauer's theorem \cite{Bau16}) is outside the formalization, so Theorems A and B and Corollary C themselves are not formalized. We prove Lemma 2.1 and the identity $(\widetilde{U}_3)^2 = G_M^2$ for compact Hausdorff groups, Lemmas 4.2, 4.3(2) and 5.1, the $\mathbb{F}_2$-linear algebra by which $f_K$ determines $r_1(K)$ and the real-place evaluation functionals in Theorem A, the numerical bounds of Theorem 4.4 from the rank inequalities, the finite-group steps of Lemma 6.2, the last step of the proof of Theorem B and the descent in the proof of Corollary C; Lemma 4.1 from the conclusion of \cite[Th\'eor\`eme 1.1.p]{Wal81} for the paper's lattices; and Proposition 5.2 in group-theoretic form from the isomorphisms (3.4) and the bounds of Theorem 4.4(1). Lean source: \url{https://github.com/david44hello/paper_metabelian-neukirch-uchida-non-totally-real/tree/v1/lean}}
+
+\section{\texorpdfstring{Introduction}{Introduction}}
+
+Let \(K\) be a number field (a finite extension of \(\mathbb{Q}\)) with algebraic closure \(\overline{K}\) and absolute Galois group \(G_K = \operatorname{Gal}(\overline{K}/K)\). For any profinite group \(G\), define the derived series inductively by \(G^{[0]} = G\) and \(G^{[i+1]} = \overline{[G^{[i]}, G^{[i]}]}\) (the closed commutator subgroup of \(G^{[i]}\)), and write \(G^m := G / G^{[m]}\) for the maximal \(m\)-step solvable quotient of \(G\). For \(G = G_K\), let \(K_m := \overline{K}^{G_K^{[m]}}\) be the maximal \(m\)-step solvable Galois extension of \(K\), so that \(G_K^m = \operatorname{Gal}(K_m/K)\). In particular, \(G_K^1 = G_K^{\mathrm{ab}} = \operatorname{Gal}(K^{\mathrm{ab}}/K)\) is the maximal abelian quotient and \(G_K^2 = \operatorname{Gal}(K_2/K)\) is the maximal metabelian (\(2\)-step solvable) quotient.
+
+The classical Neukirch--Uchida theorem \cite{Neu69a,Neu69b,Uch76,Uch79} proves that \(K\) is determined up to isomorphism by \(G_K\), and even by its maximal prosolvable quotient \(G_K^{\mathrm{sol}}\). At the opposite extreme \(m = 1\), class field theory describes \(G_K^1\) explicitly, yet \(G_K^1\) fails to determine \(K\): Onabe \cite{Ona76} and Angelakis--Stevenhagen \cite{AS13} constructed non-isomorphic imaginary quadratic fields (such as \(\mathbb{Q}(\sqrt{-11})\) and \(\mathbb{Q}(\sqrt{-19})\)) with \(G_K^1 \cong G_L^1\). More recently, Koymans and Pagano \cite{KP24} proved that even the maximal \(2\)-step \emph{nilpotent} quotients of \(G_K\) fail to distinguish these same imaginary quadratic fields.
+
+Sa\"{\i}di and Tamagawa \cite{ST22} sharpened the Neukirch--Uchida theorem to finite solvable depth, proving that an isomorphism \(\tau_3 : G_K^3 \xrightarrow{\sim} G_L^3\) of \(3\)-step solvable quotients implies \(K \cong L\) (giving both a proof via the Dirichlet \(L\)-series characterization of Cornelissen, de Smit, Li, Marcolli, and Smit \cite{CdSLMS19} and an alternative proof not relying on \cite{CdSLMS19}). Near the end of their introduction \cite{ST22}, Sa\"{\i}di and Tamagawa asked in Question 1 whether the isomorphism type of \(K\) is already determined by the metabelian quotient \(G_K^2\), i.e., whether the existence of an isomorphism \(\tau_2 : G_K^2 \xrightarrow{\sim} G_L^2\) of profinite groups implies a field isomorphism \(K \cong L\).
+
+In this paper we resolve Question 1 affirmatively and unconditionally for all non-totally-real number fields (and more generally whenever the maximal pro-\(\ell\) abelian torsion-free quotient of \(G_K^1\) has \(\mathbb{Z}_\ell\)-rank at least \(2\) for some odd prime \(\ell\)), we establish unconditional archimedean rigidity for all number fields, and we deduce a direct CM-descent proof of the full \(3\)-step solvable Neukirch--Uchida theorem that avoids the Dirichlet \(L\)-series characterization of \cite{CdSLMS19} (as does the alternative proof in \cite{ST22}).
+
+\begin{stmt}{Theorem A}
+\emph{Let \(K\) and \(L\) be arbitrary number fields, and let \(\tau_2 : G_K^2 \xrightarrow{\sim} G_L^2\) be an isomorphism of profinite groups, inducing \(\tau_1 : G_K^1 \xrightarrow{\sim} G_L^1\) on abelianizations. Then, unconditionally (without assuming Leopoldt's conjecture):}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{\(r_1(K) = r_1(L)\), \(r_2(K) = r_2(L)\), and \([K : \mathbb{Q}] = [L : \mathbb{Q}]\), and more generally \(r_2(K_1^U) = r_2(L_1^{\tau_1(U)})\) for every open subgroup \(U \subseteq G_K^1\) (in particular, \(\tau_1\) preserves the set of totally real finite abelian extensions);}
+\item
+  \emph{\(\tau_1\) induces a bijection between the sets of images of real-place complex conjugations \(\{ \bar{c}_v \in G_K^1/(G_K^1)^2 \mid v \text{ real of } K \}\) and \(\{ \bar{c}_w \in G_L^1/(G_L^1)^2 \mid w \text{ real of } L \}\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{stmt}{Theorem B}
+\emph{Let \(K\) and \(L\) be number fields, and let \(\tau_2 : G_K^2 \xrightarrow{\sim} G_L^2\) be an isomorphism of profinite groups. Assume that \(K\) is not totally real (\(r_2(K) \ge 1\)), or more generally that there exists an odd prime \(\ell\) for which the maximal pro-\(\ell\) abelian torsion-free quotient \(\Gamma_\ell(K) := (G_K^1)^{(\ell)}/\mathrm{tor}\) has \(\mathbb{Z}_\ell\)-rank at least \(2\). Then there exists a field isomorphism \(K \cong L\).}
+\end{stmt}
+
+By Theorem A, \(r_2(K) \ge 1\) is equivalent to \(r_2(L) \ge 1\), and automatically implies \(\operatorname{rank}_{\mathbb{Z}_\ell}(\Gamma_\ell(K)) \ge r_2(K) + 1 \ge 2\) for every prime \(\ell\) unconditionally. In particular, Theorem B proves that every imaginary quadratic field, every CM field, and every non-totally-real number field is uniquely determined up to isomorphism by \(G_K^2\), drawing the sharp boundary between \(2\)-step nilpotent quotients \cite{KP24} and \(2\)-step solvable quotients.
+
+\begin{stmt}{Corollary C}
+\emph{Let \(K\) and \(L\) be arbitrary number fields (including totally real fields), and let \(\tau_3 : G_K^3 \xrightarrow{\sim} G_L^3\) be an isomorphism of profinite groups. Then \(K \cong L\).}
+\end{stmt}
+
+\subsection*{Notation}
+
+For a profinite group \(G\) and a prime \(q\), \(G^{(q)}\) denotes its maximal pro-\(q\) quotient. For an abelian profinite group \(A\), \(A_{\mathrm{tor}}\) denotes the closure of its torsion subgroup, \(A/\mathrm{tor} := A/A_{\mathrm{tor}}\), and \(A^\vee := \operatorname{Hom}_{\mathrm{cont}}(A, \mathbb{Q}_\ell/\mathbb{Z}_\ell)\) (when \(A\) is pro-\(\ell\)) denotes its Pontryagin dual. For a module \(M\) over an integral domain \(\Lambda\), \(M_{\Lambda\text{-tor}}\) denotes its algebraic \(\Lambda\)-torsion submodule. We set \(B_K := G_K^1 = (G_K^2)^{\mathrm{ab}}\) and \(\pi_K : G_K^2 \twoheadrightarrow B_K\). For a number field \(M\), \(\mathrm{Primes}_M\) (resp. \(\mathrm{Primes}_M^{\mathrm{na}}\)) denotes the set of all (resp. non-archimedean) places of \(M\); for \(\mathfrak{p} \in \mathrm{Primes}_M^{\mathrm{na}}\), \(\kappa(\mathfrak{p})\) is its residue field and \(N(\mathfrak{p}) = |\kappa(\mathfrak{p})|\) its absolute norm. For a rational prime \(\ell\), we write \(M_{\mathrm{cyc}}^{(\ell)}\) for the cyclotomic \(\mathbb{Z}_\ell\)-extension of \(M\), set \(\Sigma_M(\ell) := \{\mathfrak{q} \in \mathrm{Primes}_M \mid \mathfrak{q} \mid \ell \text{ or } \mathfrak{q} \mid \infty\}\), and for any finite set of places \(T \supseteq \Sigma_M(\ell)\) let \(M_T\) denote the maximal algebraic extension of \(M\) unramified outside \(T\). For any algebraic extension \(F/M\) inside \(M_T\), we write \(F_T^{\mathrm{ab},(\ell)}\) for the maximal abelian pro-\(\ell\) extension of \(F\) unramified outside all places above \(T\). For any closed subgroup \(H \subseteq B_K\) with fixed field \(F = K_1^H\), we write \(\widetilde{H} := \pi_K^{-1}(H) \subseteq G_K^2\). For any prime \(\ell\), \(\Gamma_\ell(K) := B_K^{(\ell)}/\mathrm{tor} \cong \mathbb{Z}_\ell^{r_\ell(K)}\) corresponds to the maximal \(\mathbb{Z}_\ell\)-power extension \(K^{(\infty)}/K\) inside \(K_1\), and \(\Lambda_\ell(K) := \mathbb{Z}_\ell[[\Gamma_\ell(K)]]\).
+
+\section{\texorpdfstring{Multivariable Iwasawa Preliminaries, Reconstruction of \(w_\ell\), and Proof of Theorem A}{Multivariable Iwasawa Preliminaries, Reconstruction of w(l), and Proof of Theorem A}}
+
+Throughout this section, fix an odd prime \(\ell\). We write \(\Gamma := \Gamma_\ell(K) \cong \mathbb{Z}_\ell^r\) (\(r := r_\ell(K) \ge 1\)), \(\Lambda := \mathbb{Z}_\ell[[\Gamma]]\), \(\Sigma_K := \Sigma_K(\ell)\), and \(\Gamma^{\mathrm{prim}} := \Gamma \setminus \Gamma^\ell\). Let \(\mathcal{U}_\ell(K)\) denote the set of all open subgroups \(U \subseteq B_K\) with \(\gcd([B_K : U], \ell(\ell - 1)) = 1\).
+
+\subsection{\texorpdfstring{Exact Abelianizations of Subextensions of \(K_1\)}{Exact Abelianizations of Subextensions of K1}}
+
+\begin{stmt}{Lemma 2.1}
+\emph{Let \(H \subseteq B_K = G_K^1\) be any closed subgroup, corresponding to the abelian extension \(F := K_1^H\) of \(K\), and let \(\widetilde{H} := \pi_K^{-1}(H) \subseteq G_K^2\). Then the natural projection \(G_F \twoheadrightarrow \widetilde{H}\) induces a canonical isomorphism of profinite groups}
+\[G_F^{\mathrm{ab}} = \operatorname{Gal}(F^{\mathrm{ab}}/F) \;\xrightarrow{\;\sim\;}\; \widetilde{H}^{\mathrm{ab}} = \widetilde{H} / \overline{[\widetilde{H}, \widetilde{H}]},\]
+\emph{which is equivariant with respect to the conjugation action of \(G_K^2/\widetilde{H} \cong B_K/H = \operatorname{Gal}(F/K)\).}
+\end{stmt}
+
+\begin{proof}
+Under \(G_K \twoheadrightarrow G_K^2 = G_K/G_K^{[2]}\), the preimage of \(\widetilde{H}\) is \(G_F\). Since \(F \subseteq K_1\), we have \(G_K^{[1]} = G_{K_1} \subseteq G_F\), and taking closed commutator subgroups yields \(G_K^{[2]} = \overline{[G_K^{[1]}, G_K^{[1]}]} \subseteq \overline{[G_F, G_F]}\). Therefore
+\[\widetilde{H}^{\mathrm{ab}} = (G_F / G_K^{[2]})^{\mathrm{ab}} = G_F / \big(G_K^{[2]} \cdot \overline{[G_F, G_F]}\big) = G_F / \overline{[G_F, G_F]} = G_F^{\mathrm{ab}}.\]
+Equivariance under conjugation by \(G_K/G_F \cong B_K/H\) follows from the naturality of abelianization.
+\end{proof}
+
+\subsection{\texorpdfstring{Asymptotic Coinvariant Rank and Multivariable Exact Sequence}{Asymptotic Coinvariant Rank and Multivariable Exact Sequence}}
+
+We first establish an asymptotic coinvariant rank formula for finitely generated modules over multivariable Iwasawa algebras (cf.~Harris \cite[{Theorem 1.10}]{Har79}).
+
+\begin{stmt}{Lemma 2.2}[{Asymptotic coinvariant rank over \(\mathbb{Z}_\ell[[\mathbb{Z}_\ell^d]]\)}]
+\emph{Let \(\Gamma^* \cong \mathbb{Z}_\ell^d\) (\(d \ge 1\)), \(\overline{\Lambda} := \mathbb{Z}_\ell[[\Gamma^*]]\), \(\overline{\Gamma}_n := (\Gamma^*)^{\ell^n}\), and let \(Z\) be a finitely generated \(\overline{\Lambda}\)-module of \(\overline{\Lambda}\)-rank \(\rho := \dim_{\operatorname{Frac}(\overline{\Lambda})}(Z \otimes_{\overline{\Lambda}} \operatorname{Frac}(\overline{\Lambda}))\). Then:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{For every finitely generated torsion \(\overline{\Lambda}\)-module \(T\) and every \(i \ge 0\), \(\operatorname{rank}_{\mathbb{Z}_\ell} H_i(\overline{\Gamma}_n, T) = O(\ell^{(d-1)n})\) as \(n \to \infty\).}
+\item
+  \emph{As \(n \to \infty\),}
+  \[\operatorname{rank}_{\mathbb{Z}_\ell}(Z_{\overline{\Gamma}_n}) = \rho \cdot \ell^{dn} + O(\ell^{(d-1)n}) \quad\text{and}\quad \sum_{i=0}^d (-1)^i \operatorname{rank}_{\mathbb{Z}_\ell} H_i(\overline{\Gamma}_n, Z) = \rho \cdot \ell^{dn} + O(\ell^{(d-1)n}). \tag{2.1}\]
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+(1) Choose a \(\mathbb{Z}_\ell\)-basis \(\{\gamma_1^*, \dots, \gamma_d^*\}\) of \(\Gamma^*\), identifying \(\overline{\Lambda} \cong \mathbb{Z}_\ell[[T_1, \dots, T_d]]\) via \(T_j = \gamma_j^* - 1\). By Shapiro's lemma, \(H_i(\overline{\Gamma}_n, T) \cong \operatorname{Tor}_i^{\overline{\Lambda}}(T, \mathbb{Z}_\ell[\Gamma^*/\overline{\Gamma}_n])\). Base-changing along the flat map \(\mathbb{Z}_\ell \hookrightarrow \overline{\mathbb{Q}}_\ell\), the semisimple algebra \(\overline{\mathbb{Q}}_\ell[\Gamma^*/\overline{\Gamma}_n] \cong \prod_{\chi \in \widehat{\Gamma^*/\overline{\Gamma}_n}} \overline{\mathbb{Q}}_\ell(\chi)\) splits over the \(\ell^{dn}\) characters \(\chi : \Gamma^* \to \mu_{\ell^n} \subset \overline{\mathbb{Q}}_\ell^\times\), giving
+\[\operatorname{rank}_{\mathbb{Z}_\ell} H_i(\overline{\Gamma}_n, T) = \sum_{\chi \in \widehat{\Gamma^*/\overline{\Gamma}_n}} \dim_{\overline{\mathbb{Q}}_\ell} \operatorname{Tor}_i^{\overline{\Lambda}}\big(T, \overline{\mathbb{Q}}_\ell(\chi)\big).\]
+Since \(\overline{\Lambda}\) is a regular local ring of Krull dimension \(d + 1\), by the Auslander--Buchsbaum--Serre theorem \(\overline{\Lambda}\) has global dimension \(d + 1\), so \(T\) admits a finite free \(\overline{\Lambda}\)-resolution \(0 \to \overline{\Lambda}^{b_{d+1}} \to \dots \to \overline{\Lambda}^{b_0} \to T \to 0\). Hence \(\dim_{\overline{\mathbb{Q}}_\ell} \operatorname{Tor}_i^{\overline{\Lambda}}(T, \overline{\mathbb{Q}}_\ell(\chi)) \le b_i\) for every \(\chi\) (and vanishes for \(i > d + 1\)).
+
+Because \(T\) is finitely generated and torsion over the domain \(\overline{\Lambda}\), there exists \(g \in \overline{\Lambda} \setminus \{0\}\) with \(g \cdot T = 0\). Write \(g = \ell^a h\) with \(a \ge 0\) and \(\ell \nmid h\). For any character \(\chi\) such that \(h(\chi(\gamma_1^*) - 1, \dots, \chi(\gamma_d^*) - 1) \neq 0\), multiplication by \(g\) is invertible on \(\overline{\mathbb{Q}}_\ell(\chi)\) while annihilating \(T\), hence annihilates \(\operatorname{Tor}_i^{\overline{\Lambda}}(T, \overline{\mathbb{Q}}_\ell(\chi))\); thus \(\operatorname{Tor}_i^{\overline{\Lambda}}(T, \overline{\mathbb{Q}}_\ell(\chi)) = 0\). It therefore suffices to show that at most \(O(\ell^{(d-1)n})\) characters \(\chi \in \widehat{\Gamma^*/\overline{\Gamma}_n}\) satisfy \(h(\chi(\gamma_1^*) - 1, \dots, \chi(\gamma_d^*) - 1) = 0\).
+
+Write \(\bar{h}(T_1, \dots, T_d) := h \bmod \ell = \sum_{\mathbf{e} \in \mathbb{Z}_{\ge 0}^d} c_{\mathbf{e}} T_1^{e_1} \cdots T_d^{e_d} \in \mathbb{F}_\ell[[T_1, \dots, T_d]] \setminus \{0\}\). Define \(\mathbf{e}^* = (e_1^*, \dots, e_d^*) \in \operatorname{supp}(\bar{h})\) inductively from the right: let \(e_d^* := \min\{e_d \mid \mathbf{e} \in \operatorname{supp}(\bar{h})\}\), and given \(e_{j+1}^*, \dots, e_d^*\), let \(e_j^* := \min\{e_j \mid (e_1, \dots, e_j, e_{j+1}^*, \dots, e_d^*) \in \operatorname{supp}(\bar{h})\}\). Set \(k_1 := 0\) and choose integers \(0 < k_2 < \dots < k_d\) inductively so that \(\ell^{k_j} > \sum_{m=1}^{j-1} \ell^{k_m} e_m^*\) for \(2 \le j \le d\). Then for every \(\mathbf{e} \in \operatorname{supp}(\bar{h}) \setminus \{\mathbf{e}^*\}\), letting \(j\) be the largest index with \(e_j \neq e_j^*\), we have \(e_j \ge e_j^* + 1\) and \(e_m = e_m^*\) for \(m > j\), whence
+\[\sum_{m=1}^d \ell^{k_m} e_m - \sum_{m=1}^d \ell^{k_m} e_m^* \;\ge\; \ell^{k_j} - \sum_{m=1}^{j-1} \ell^{k_m} e_m^* \;>\; 0.\]
+Thus \(D := \sum_{m=1}^d \ell^{k_m} e_m^*\) is achieved uniquely at \(\mathbf{e}^*\). Perform the unitriangular \(\mathrm{GL}_d(\mathbb{Z}_\ell)\)-change of basis of \(\Gamma^*\) given by \(\tilde{\gamma}_1 := \gamma_1^*\) and \(\tilde{\gamma}_j := \gamma_j^* (\gamma_1^*)^{-\ell^{k_j}}\) (\(2 \le j \le d\)), so \(\gamma_j^* = \tilde{\gamma}_j \tilde{\gamma}_1^{\ell^{k_j}}\) for \(2 \le j \le d\). Setting \(\tilde{T}_j := \tilde{\gamma}_j - 1\), modulo the ideal \((\ell, \tilde{T}_2, \dots, \tilde{T}_d)\) we have \(T_j = \gamma_j^* - 1 \equiv (1 + \tilde{T}_1)^{\ell^{k_j}} - 1 \equiv \tilde{T}_1^{\ell^{k_j}}\) for all \(1 \le j \le d\). Hence
+\[h \bmod (\ell, \tilde{T}_2, \dots, \tilde{T}_d) = c_{\mathbf{e}^*} \tilde{T}_1^D + (\text{higher powers of } \tilde{T}_1) \;\neq\; 0 \quad\text{in }\mathbb{F}_\ell[[\tilde{T}_1]].\]
+By Weierstrass preparation in \(\overline{\Lambda} = \mathbb{Z}_\ell[[\tilde{T}_2, \dots, \tilde{T}_d]][[\tilde{T}_1]]\), we have \(h = u \cdot P(\tilde{T}_1)\) where \(u \in \overline{\Lambda}^\times\) and \(P \in \mathbb{Z}_\ell[[\tilde{T}_2, \dots, \tilde{T}_d]][\tilde{T}_1]\) is a monic polynomial of degree \(D\) in \(\tilde{T}_1\). For each of the \(\ell^{(d-1)n}\) choices of \((\chi(\tilde{\gamma}_2), \dots, \chi(\tilde{\gamma}_d)) \in (\mu_{\ell^n})^{d-1}\), the specialized polynomial \(P(\tilde{T}_1; \chi(\tilde{\gamma}_2) - 1, \dots, \chi(\tilde{\gamma}_d) - 1) \in \overline{\mathbb{Q}}_\ell[\tilde{T}_1]\) is monic of degree \(D\), so it has at most \(D\) roots \(\chi(\tilde{\gamma}_1) - 1\). Thus at most \(D \cdot \ell^{(d-1)n}\) characters vanish on \(h\), giving \(\operatorname{rank}_{\mathbb{Z}_\ell} H_i(\overline{\Gamma}_n, T) \le b_i D \cdot \ell^{(d-1)n} = O(\ell^{(d-1)n})\).
+
+(2) Choosing \(\rho\) elements of \(Z\) that are \(\overline{\Lambda}\)-linearly independent yields a short exact sequence \(0 \to \overline{\Lambda}^\rho \to Z \to C \to 0\) with \(C\) a finitely generated torsion \(\overline{\Lambda}\)-module. Since \(H_i(\overline{\Gamma}_n, \overline{\Lambda}^\rho) = 0\) for all \(i \ge 1\), the long exact sequence in \(\overline{\Gamma}_n\)-homology yields the exact sequence
+\[0 \longrightarrow H_1(\overline{\Gamma}_n, Z) \longrightarrow H_1(\overline{\Gamma}_n, C) \longrightarrow (\overline{\Lambda}^\rho)_{\overline{\Gamma}_n} \longrightarrow Z_{\overline{\Gamma}_n} \longrightarrow C_{\overline{\Gamma}_n} \longrightarrow 0\]
+together with isomorphisms \(H_i(\overline{\Gamma}_n, Z) \xrightarrow{\sim} H_i(\overline{\Gamma}_n, C)\) for all \(i \ge 2\). In particular, \(\operatorname{rank}_{\mathbb{Z}_\ell} H_1(\overline{\Gamma}_n, Z) \le \operatorname{rank}_{\mathbb{Z}_\ell} H_1(\overline{\Gamma}_n, C) = O(\ell^{(d-1)n})\) and \(\operatorname{rank}_{\mathbb{Z}_\ell} H_i(\overline{\Gamma}_n, Z) = O(\ell^{(d-1)n})\) for all \(i \ge 2\) by (1). Since \((\overline{\Lambda}^\rho)_{\overline{\Gamma}_n} \cong \mathbb{Z}_\ell[\Gamma^*/\overline{\Gamma}_n]^\rho\) has \(\mathbb{Z}_\ell\)-rank \(\rho \cdot \ell^{dn}\) and \(\operatorname{rank}_{\mathbb{Z}_\ell} C_{\overline{\Gamma}_n} = O(\ell^{(d-1)n})\) by (1), both formulas in (2.1) follow immediately.
+\end{proof}
+
+Now let \(U \subseteq B_K\) be \textbf{any} open subgroup with fixed field \(M := K_1^U\), and set \(H_U := U \cap \ker(B_K \twoheadrightarrow \Gamma)\) and \(F_U := K_1^{H_U} = M \cdot K^{(\infty)}\). Then \(\Gamma_U := U/H_U = \operatorname{Gal}(F_U/M)\) is an open subgroup of \(\Gamma\) (hence \(\Gamma_U \cong \mathbb{Z}_\ell^r\)), with Iwasawa algebra \(\Lambda_U := \mathbb{Z}_\ell[[\Gamma_U]]\). By Lemma 2.1, \(P_U := ((\widetilde{H}_U)^{\mathrm{ab}})^{(\ell)} = \operatorname{Gal}(F_U^{\mathrm{ab},(\ell)}/F_U)\) is determined purely group-theoretically by \((G_K^2, U)\). Put \(\Sigma_M := \Sigma_M(\ell)\) and \(P_{U,\Sigma_M} := \operatorname{Gal}(F_{U,\Sigma_M}^{\mathrm{ab},(\ell)}/F_U)\).
+
+\begin{stmt}{Lemma 2.3}[{Weak Leopoldt and multivariable exact sequence}]
+\emph{For every open subgroup \(U \subseteq B_K\):}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{\(H^2(\operatorname{Gal}(M_{\Sigma_M}/F_U), \mathbb{Q}_\ell/\mathbb{Z}_\ell) = 0\).}
+\item
+  \emph{There is a canonical short exact sequence of compact \(\Lambda_U\)-modules}
+  \[0 \longrightarrow J_U \longrightarrow P_U \longrightarrow P_{U,\Sigma_M} \longrightarrow 0, \tag{2.2}\]
+  \emph{where \(P_{U,\Sigma_M}\) is a finitely generated \(\Lambda_U\)-module of \(\Lambda_U\)-rank equal to \(r_2(M)\), and \(J_U = \prod_{\mathfrak{q} \in \mathrm{Primes}_M \setminus \Sigma_M,\, \mu_\ell \subset \kappa(\mathfrak{q})} \operatorname{Ind}_{D_{\mathfrak{q}}(\Gamma_U)}^{\Gamma_U} \mathbb{Z}_\ell(1)\).}
+\item
+  \emph{If moreover \(U \in \mathcal{U}_\ell(K)\) (so \(\gcd(|\Delta_U|, \ell(\ell - 1)) = 1\), where \(\Delta_U := B_K/U = \operatorname{Gal}(M/K)\)), then \(\mathcal{G}_U := B_K/H_U \xrightarrow{\sim} \Delta_U \times \Gamma\), \(\Gamma_U = \Gamma\), \(\Lambda_U = \Lambda\), and (2.2) is a short exact sequence of compact \(\Lambda[\Delta_U]\)-modules with}
+  \[J_U \;=\; \prod_{\substack{\mathfrak{p} \in \mathrm{Primes}_K \setminus \Sigma_K \\ \mu_\ell \subset \kappa(\mathfrak{p})}} J_{U,\mathfrak{p}}, \qquad J_{U,\mathfrak{p}} := \operatorname{Ind}_{D_{\mathfrak{p}}(\mathcal{G}_U)}^{\mathcal{G}_U} \mathbb{Z}_\ell(1). \tag{2.3}\]
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+(1) Set \(H := \operatorname{Gal}(M_{\Sigma_M}/F_U)\). Since \(K_{\mathrm{cyc}}^{(\ell)} \subseteq K^{(\infty)}\), we have \(M_{\mathrm{cyc}}^{(\ell)} = M \cdot K_{\mathrm{cyc}}^{(\ell)} \subseteq F_U \subseteq M_{\Sigma_M}\). For every finite subextension \(K'/M\) inside \(F_U\), we have \((K')_{\mathrm{cyc}}^{(\ell)} = K' \cdot M_{\mathrm{cyc}}^{(\ell)} \subseteq F_U\) and \(M_{\Sigma_M} = (K')_{\Sigma_{K'}}\), and \(F_U = \bigcup_{K'} (K')_{\mathrm{cyc}}^{(\ell)}\) as \(K'\) varies over the directed system of finite subextensions of \(F_U/M\). Equivalently, setting \(H_{K'} := \operatorname{Gal}(M_{\Sigma_M}/(K')_{\mathrm{cyc}}^{(\ell)}) \trianglelefteq \operatorname{Gal}(M_{\Sigma_M}/M_{\mathrm{cyc}}^{(\ell)})\), we have \(H = \bigcap_{K'} H_{K'} = \varprojlim_{K'} H_{K'}\) along the inclusion maps. For each such number field \(K'\), \cite[{Theorem 11.3.2(ii)}]{NSW08} (equivalently \cite[{Theorems 10.3.22 and 10.3.25}]{NSW08} combined with Pontryagin duality \(H_2(H_{K'}, \mathbb{Z}_\ell)^\vee \cong H^2(H_{K'}, \mathbb{Q}_\ell/\mathbb{Z}_\ell)\)) gives \(H^2(H_{K'}, \mathbb{Q}_\ell/\mathbb{Z}_\ell) = 0\). Applying \cite[{Proposition 1.5.1}]{NSW08} to the inverse system \(\{H_{K'}\}\) with discrete torsion coefficients \(\mathbb{Q}_\ell/\mathbb{Z}_\ell\) yields
+\[H^2(H, \mathbb{Q}_\ell/\mathbb{Z}_\ell) \;=\; \varinjlim_{K'} H^2(H_{K'}, \mathbb{Q}_\ell/\mathbb{Z}_\ell) \;=\; 0.\]
+
+(2) Let \(T \supseteq \Sigma_M\) be any finite set of places of \(M\), and set \(N_{T,\Sigma_M} := \operatorname{Gal}(M_T/M_{\Sigma_M})\), \(H_T := \operatorname{Gal}(M_T/F_U)\), and \(P_{U,T} := \operatorname{Gal}(F_{U,T}^{\mathrm{ab},(\ell)}/F_U) = H_T^{\mathrm{ab},(\ell)}\). Because \(M_{\Sigma_M}/M\) is an \(\ell\)-\(\Sigma_M\)-closed Galois extension, \cite[{Corollary 10.5.4}]{NSW08} applies directly to \(M_{\Sigma_M} \subseteq M_T\) with trivial coefficients \(\mathbb{Q}_\ell/\mathbb{Z}_\ell\), yielding an isomorphism of discrete \(\operatorname{Gal}(M_{\Sigma_M}/M)\)-modules
+\[H^1(N_{T,\Sigma_M}, \mathbb{Q}_\ell/\mathbb{Z}_\ell) \;\cong\; \bigoplus'_{\mathfrak{q}' \in (T \setminus \Sigma_M)(M_{\Sigma_M})} H^1(G_{M_{\Sigma_M,\mathfrak{q}'}}, \mathbb{Q}_\ell/\mathbb{Z}_\ell).\]
+Applying the inflation-restriction exact sequence to \(1 \to N_{T,\Sigma_M} \to H_T \to H \to 1\) and using \(H^2(H, \mathbb{Q}_\ell/\mathbb{Z}_\ell) = 0\) from (1) gives the exact sequence of discrete \(\Gamma_U\)-modules
+\[0 \longrightarrow H^1(H, \mathbb{Q}_\ell/\mathbb{Z}_\ell) \longrightarrow H^1(H_T, \mathbb{Q}_\ell/\mathbb{Z}_\ell) \longrightarrow H^1(N_{T,\Sigma_M}, \mathbb{Q}_\ell/\mathbb{Z}_\ell)^H \longrightarrow 0.\]
+For each \(\mathfrak{q} \in T \setminus \Sigma_M\) and a fixed place \(\mathfrak{q}'\) of \(M_{\Sigma_M}\) above \(\mathfrak{q}\), the extension \(M_{\Sigma_M}/M\) is unramified at \(\mathfrak{q}\) and contains \(M_{\mathrm{cyc}}^{(\ell)}/M\), in which no finite prime \(\mathfrak{q} \nmid \ell\) splits completely. Hence the completion \(F_{U,\mathfrak{q}'}\) equals the unique unramified \(\mathbb{Z}_\ell\)-extension \(M_{\mathfrak{q}}^{\mathrm{ur},(\ell)}\) of \(M_{\mathfrak{q}}\), and \(M_{\Sigma_M,\mathfrak{q}'}\) has no nontrivial unramified pro-\(\ell\) extensions, so \(G_{M_{\Sigma_M,\mathfrak{q}'}}^{(\ell)} = I_{\mathfrak{q}'}^{(\ell)} \cong \mathbb{Z}_\ell(1)\) (the tame pro-\(\ell\) inertia group). Taking \(H\)-invariants of the restricted direct sum yields
+\[H^1(N_{T,\Sigma_M}, \mathbb{Q}_\ell/\mathbb{Z}_\ell)^H \;\cong\; \bigoplus_{\mathfrak{q} \in T \setminus \Sigma_M} \operatorname{Coind}_{D_{\mathfrak{q}}(\Gamma_U)}^{\Gamma_U} \operatorname{Hom}_{\mathrm{cont}}\!\big((I_{\mathfrak{q}'}^{(\ell)})_{D_{\mathfrak{q}'}(H)},\, \mathbb{Q}_\ell/\mathbb{Z}_\ell\big),\]
+where \(D_{\mathfrak{q}'}(H) = \operatorname{Gal}(M_{\Sigma_M,\mathfrak{q}'}/F_{U,\mathfrak{q}'})\) acts on \(I_{\mathfrak{q}'}^{(\ell)} \cong \mathbb{Z}_\ell(1)\) through \(\chi_{\mathrm{cyc},\ell}\). If \(\mu_\ell \subset \kappa(\mathfrak{q})\), then \(\mu_{\ell^\infty} \subset M_{\mathfrak{q}}^{\mathrm{ur},(\ell)} = F_{U,\mathfrak{q}'}\), so \(D_{\mathfrak{q}'}(H)\) acts trivially and \((I_{\mathfrak{q}'}^{(\ell)})_{D_{\mathfrak{q}'}(H)} \cong \mathbb{Z}_\ell(1)\). If \(\mu_\ell \not\subset \kappa(\mathfrak{q})\), then \(M_{\mathfrak{q}}(\mu_\ell) \subseteq M_{\Sigma_M,\mathfrak{q}'}\) has degree dividing \(\ell - 1\) (coprime to \(\ell\)) and \(> 1\) over \(M_{\mathfrak{q}}\), whereas \(F_{U,\mathfrak{q}'}/M_{\mathfrak{q}}\) is pro-\(\ell\); hence \(M_{\mathfrak{q}}(\mu_\ell) \cap F_{U,\mathfrak{q}'} = M_{\mathfrak{q}}\), so \(D_{\mathfrak{q}'}(H)\) surjects onto \(\operatorname{Gal}(M_{\mathfrak{q}}(\mu_\ell)/M_{\mathfrak{q}}) \neq \{1\}\) and some element acts by a nontrivial \((\ell-1)\)-th root of unity \(\zeta\) with \(\zeta - 1 \in \mathbb{Z}_\ell^\times\), forcing \((I_{\mathfrak{q}'}^{(\ell)})_{D_{\mathfrak{q}'}(H)} = 0\). Taking Pontryagin duals (which converts discrete \(\operatorname{Coind}\) into compact \(\operatorname{Ind}\); see \cite[{\S{}11.3, Theorem 11.3.5}]{NSW08}) produces the exact sequence of compact \(\Lambda_U\)-modules
+\[0 \longrightarrow \bigoplus_{\substack{\mathfrak{q} \in T \setminus \Sigma_M \\ \mu_\ell \subset \kappa(\mathfrak{q})}} \operatorname{Ind}_{D_{\mathfrak{q}}(\Gamma_U)}^{\Gamma_U} \mathbb{Z}_\ell(1) \longrightarrow P_{U,T} \longrightarrow P_{U,\Sigma_M} \longrightarrow 0.\]
+As the finite set \(T \supseteq \Sigma_M\) enlarges, compatibility of the inflation maps in \cite[{Corollary 10.5.4}]{NSW08} identifies the transition maps on the left-hand direct sums with the coordinate projections onto the smaller prime sets. Passing to the inverse limit over all finite \(T \supseteq \Sigma_M\)---which is an exact functor on compact Hausdorff profinite modules---identifies \(\varprojlim_T P_{U,T} = P_U\) and \(\varprojlim_T \bigoplus_{\mathfrak{q} \in T \setminus \Sigma_M,\, \mu_\ell \subset \kappa(\mathfrak{q})} \operatorname{Ind}_{D_{\mathfrak{q}}(\Gamma_U)}^{\Gamma_U} \mathbb{Z}_\ell(1) = \prod_{\mathfrak{q} \notin \Sigma_M,\, \mu_\ell \subset \kappa(\mathfrak{q})} \operatorname{Ind}_{D_{\mathfrak{q}}(\Gamma_U)}^{\Gamma_U} \mathbb{Z}_\ell(1) = J_U\), establishing (2.2).
+
+To see that \(X := P_{U,\Sigma_M}\) is finitely generated over \(\Lambda_U\), apply the inflation-restriction exact sequence to \(1 \to H \to G_{M,\Sigma_M} \to \Gamma_U \to 1\) with \(\mathbb{F}_\ell\)-coefficients:
+\[H^1(G_{M,\Sigma_M}, \mathbb{F}_\ell) \longrightarrow H^1(H, \mathbb{F}_\ell)^{\Gamma_U} \longrightarrow H^2(\Gamma_U, \mathbb{F}_\ell).\]
+By \cite[{Theorem 8.3.20(i)}]{NSW08}, \(H^1(G_{M,\Sigma_M}, \mathbb{F}_\ell)\) is finite, and \(H^2(\Gamma_U, \mathbb{F}_\ell) \cong \mathbb{F}_\ell^{\binom{r}{2}}\) is finite. Hence \(H^1(H, \mathbb{F}_\ell)^{\Gamma_U} = ((X/\ell X)_{\Gamma_U})^\vee\) is finite, so \(X\) is finitely generated over the compact local ring \(\Lambda_U\) by topological Nakayama's lemma.
+
+To compute \(\operatorname{rank}_{\Lambda_U}(X)\), set \(\Gamma_{U,n} := \Gamma_U^{\ell^n}\), \(M_n := F_U^{\Gamma_{U,n}}\) (\([M_n : M] = \ell^{rn}\)), and \(H_n := \operatorname{Gal}(M_{\Sigma_M}/M_n)\). Because \(\ell\) is odd, \(\operatorname{cd}_\ell(H_n) \le 2\) and \(\operatorname{cd}_\ell(H) \le 2\) by \cite[{Proposition 8.3.18}]{NSW08}. Combining this with (1) gives \(H^q(H, \mathbb{Q}_\ell/\mathbb{Z}_\ell) = 0\) for all \(q \ge 2\). Therefore the Hochschild--Serre spectral sequence \(E_2^{p,q} = H^p(\Gamma_{U,n}, H^q(H, \mathbb{Q}_\ell/\mathbb{Z}_\ell)) \Rightarrow H^{p+q}(H_n, \mathbb{Q}_\ell/\mathbb{Z}_\ell)\) has only two nonzero rows, \(q = 0\) and \(q = 1\). Every \(E_2^{p,q}\) and every \(H^k(H_n, \mathbb{Q}_\ell/\mathbb{Z}_\ell)\) is a co-finitely generated \(\mathbb{Z}_\ell\)-module, so the alternating sum of \(\mathbb{Z}_\ell\)-coranks on the \(E_2\)-page equals that of the abutment:
+\[\begin{aligned}
+\sum_{p=0}^r (-1)^p \operatorname{corank}_{\mathbb{Z}_\ell} H^p(\Gamma_{U,n}, \mathbb{Q}_\ell/\mathbb{Z}_\ell) &- \sum_{p=0}^r (-1)^p \operatorname{corank}_{\mathbb{Z}_\ell} H^p(\Gamma_{U,n}, X^\vee) \\
+&= \sum_{k=0}^2 (-1)^k \operatorname{corank}_{\mathbb{Z}_\ell} H^k(H_n, \mathbb{Q}_\ell/\mathbb{Z}_\ell).
+\end{aligned}\]
+The first sum is \(\sum_{p=0}^r (-1)^p \binom{r}{p} = 0\). By Pontryagin duality, \(\operatorname{corank}_{\mathbb{Z}_\ell} H^p(\Gamma_{U,n}, X^\vee) = \operatorname{rank}_{\mathbb{Z}_\ell} H_p(\Gamma_{U,n}, X)\), so the second sum equals \(\operatorname{rank}_{\Lambda_U}(X) \cdot \ell^{rn} + O(\ell^{(r-1)n})\) by Lemma 2.2(2). On the right-hand side, the short exact sequence \(0 \to \mathbb{F}_\ell \to \mathbb{Q}_\ell/\mathbb{Z}_\ell \xrightarrow{\times \ell} \mathbb{Q}_\ell/\mathbb{Z}_\ell \to 0\) and the identity \(\dim_{\mathbb{F}_\ell} A[\ell] - \dim_{\mathbb{F}_\ell}(A/\ell A) = \operatorname{corank}_{\mathbb{Z}_\ell}(A)\) for co-finitely generated \(\mathbb{Z}_\ell\)-modules show that
+\[\sum_{k=0}^2 (-1)^k \operatorname{corank}_{\mathbb{Z}_\ell} H^k(H_n, \mathbb{Q}_\ell/\mathbb{Z}_\ell) = \sum_{k=0}^2 (-1)^k \dim_{\mathbb{F}_\ell} H^k(H_n, \mathbb{F}_\ell) = -r_2(M_n) = -r_2(M) \cdot \ell^{rn},\]
+where the second equality is Tate's global Euler--Poincar\'e characteristic formula \cite[{Theorem 8.7.4}]{NSW08} (since \(\ell\) is odd, \(\#H^0(M_{n,v}, \mathbb{F}_\ell) = \ell\) at every archimedean place \(v\), while \(\ell^{[M_n:\mathbb{Q}]} = \ell^{r_1(M_n) + 2r_2(M_n)}\)). Dividing by \(-\ell^{rn}\) and letting \(n \to \infty\) gives \(\operatorname{rank}_{\Lambda_U}(X) = r_2(M)\).
+
+(3) When \(U \in \mathcal{U}_\ell(K)\), \(\gcd(|\Delta_U|, \ell) = 1\) forces \(M \cap K^{(\infty)} = K\), giving \(\mathcal{G}_U \xrightarrow{\sim} \Delta_U \times \Gamma\) and \(\Gamma_U = \Gamma\). Restricting the inverse limit in (2) to the cofinal family of \(\Delta_U\)-stable finite sets \(T \supseteq \Sigma_M\), naturality of \cite[{Corollary 10.5.4}]{NSW08} under conjugation by \(\operatorname{Gal}(M_{\Sigma_M}/K)\) makes (2.2) equivariant for \(\Lambda[\Delta_U]\). For any \(\mathfrak{p} \in \mathrm{Primes}_K \setminus \Sigma_K\) and \(\mathfrak{q} \mid \mathfrak{p}\) in \(M\), the residue degree \(f(\mathfrak{q}/\mathfrak{p})\) divides \(|\Delta_U|\), which is coprime to \(\ell - 1\), so \(\mu_\ell \subset \kappa(\mathfrak{q}) \iff \mu_\ell \subset \kappa(\mathfrak{p})\). Grouping primes \(\mathfrak{q} \mid \mathfrak{p}\) into a single transitive \(\Delta_U\)-orbit with stabilizer \(D_{\mathfrak{p}}(\Delta_U)\) yields (2.3).
+\end{proof}
+
+\subsection{\texorpdfstring{Elementary Divisibility in \(\Lambda_{\mathcal{O}}\) and Reconstruction of \(w_\ell\)}{Elementary Divisibility in Lambda(O) and Reconstruction of w(l)}}
+
+Let \(\mathcal{O}/\mathbb{Z}_\ell\) be the ring of integers of any finite extension of \(\mathbb{Q}_\ell\), with maximal ideal \(\mathfrak{m}_{\mathcal{O}}\), and set \(\Lambda_{\mathcal{O}} := \mathcal{O}[[\Gamma]]\).
+
+\begin{stmt}{Lemma 2.4}
+\emph{Let \(\gamma \in \Gamma\) and \(\alpha \in 1 + \mathfrak{m}_{\mathcal{O}}\).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{If \(\gamma \in \Gamma^{\mathrm{prim}}\), then \(\gamma - \alpha\) is a prime element of the UFD \(\Lambda_{\mathcal{O}}\).}
+\item
+  \emph{For every \(u \in \mathbb{Z}_\ell^\times\) (without assuming \(\gamma\) is primitive), \(\langle \gamma^u - \alpha^u \rangle = \langle \gamma - \alpha \rangle\) as principal ideals of \(\Lambda_{\mathcal{O}}\).}
+\item
+  \emph{If \(\gamma' \in \Gamma^{\mathrm{prim}}\) and \(\alpha' \in 1 + \mathfrak{m}_{\mathcal{O}}\), then \((\gamma' - \alpha') \mid (\gamma - \alpha)\) in \(\Lambda_{\mathcal{O}}\) if and only if there exists \(\nu \in \mathbb{Z}_\ell\) with \(\gamma = (\gamma')^\nu\) and \(\alpha = (\alpha')^\nu\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+(1) Since \(\gamma \in \Gamma^{\mathrm{prim}}\), \(\gamma\) extends to a \(\mathbb{Z}_\ell\)-basis \(\{\gamma_1 = \gamma, \gamma_2, \dots, \gamma_r\}\) of \(\Gamma\). Set \(\Gamma^* := \langle\gamma_2, \dots, \gamma_r\rangle\) and \(\Lambda^*_{\mathcal{O}} := \mathcal{O}[[\Gamma^*]]\). Under \(\Lambda_{\mathcal{O}} \cong \Lambda^*_{\mathcal{O}}[[T_1]]\) (\(T_1 = \gamma - 1\)), we have \(\gamma - \alpha = T_1 - (\alpha - 1)\) with \(\alpha - 1 \in \mathfrak{m}_{\mathcal{O}}\), so \(\Lambda_{\mathcal{O}}/\langle\gamma - \alpha\rangle \cong \Lambda^*_{\mathcal{O}}\) is an integral domain.
+
+(2) Writing \(\gamma = 1 + x\) and \(\alpha = 1 + y\) in the maximal ideal of the local ring \(\Lambda_{\mathcal{O}}\), the convergent binomial series
+\[\gamma^u - \alpha^u = \sum_{i=1}^{\infty} \binom{u}{i} (x^i - y^i) = (\gamma - \alpha) \cdot \sum_{i=1}^{\infty} \binom{u}{i} \sum_{j=0}^{i-1} x^j y^{i-1-j}\]
+expresses \(\gamma^u - \alpha^u = (\gamma - \alpha) \cdot \eta\), where the second factor \(\eta \in \Lambda_{\mathcal{O}}\) reduces modulo the maximal ideal to \(u \in \mathcal{O}^\times\) and is therefore a unit in \(\Lambda_{\mathcal{O}}\).
+
+(3) The ``if'' direction follows from the same binomial identity with \(\nu \in \mathbb{Z}_\ell\). Conversely, if \((\gamma' - \alpha') \mid (\gamma - \alpha)\), choose a basis \(\{\gamma_1 = \gamma', \gamma_2, \dots, \gamma_r\}\) of \(\Gamma\), write \(\gamma = (\gamma')^\nu \gamma^*\) (\(\nu \in \mathbb{Z}_\ell\), \(\gamma^* \in \Gamma^*\)), and apply the surjection \(\Lambda_{\mathcal{O}} \twoheadrightarrow \Lambda^*_{\mathcal{O}}\) sending \(\gamma' \mapsto \alpha'\) and fixing \(\Gamma^*\). The image of \(\gamma - \alpha\) is \((\alpha')^\nu \gamma^* - \alpha = 0\) in \(\Lambda^*_{\mathcal{O}}\), forcing \(\gamma^* = 1\) and \(\alpha = (\alpha')^\nu\).
+\end{proof}
+
+Since \(\ell\) is odd, \(\mathbb{Z}_\ell^\times = \mu_{\ell-1} \times (1 + \ell\mathbb{Z}_\ell)\), so composing \(\chi_{\mathrm{cyc},\ell} : B_K \to \mathbb{Z}_\ell^\times\) with the projection \(\mathbb{Z}_\ell^\times \twoheadrightarrow 1 + \ell\mathbb{Z}_\ell\) factors uniquely through a continuous character \(w_\ell : \Gamma_\ell(K) \to 1 + \ell\mathbb{Z}_\ell\). Following Sa\"{\i}di and Tamagawa \cite{ST22}, we include the brief proof that \(G_K^2\) reconstructs \(w_\ell\).
+
+\begin{stmt}{Proposition 2.5}[{Sa\"{\i}di--Tamagawa \cite{ST22}}]
+\emph{For every number field \(K\) and every odd prime \(\ell\), the character \(w_\ell : \Gamma_\ell(K) \to 1 + \ell\mathbb{Z}_\ell\) is reconstructed group-theoretically from \(G_K^2\): any isomorphism \(\tau_2 : G_K^2 \xrightarrow{\sim} G_L^2\) induces \(\tau_{\Gamma_\ell} : \Gamma_\ell(K) \xrightarrow{\sim} \Gamma_\ell(L)\) satisfying \(w_{\ell,L} \circ \tau_{\Gamma_\ell} = w_{\ell,K}\). In particular, the closed subgroup}
+\[H_{\mathrm{cyc},\ell}(K) := \ker\big(B_K \twoheadrightarrow \Gamma_\ell(K) \xrightarrow{w_\ell} 1 + \ell\mathbb{Z}_\ell\big) = \operatorname{Gal}(K_1 / K_{\mathrm{cyc}}^{(\ell)})\]
+\emph{is preserved by \(\tau_1 : B_K \xrightarrow{\sim} B_L\).}
+\end{stmt}
+
+\begin{proof}
+Set \(P := P_{B_K} = \operatorname{Gal}((K^{(\infty)})^{\mathrm{ab},(\ell)}/K^{(\infty)})\), which is reconstructed as a compact \(\Lambda\)-module from \(G_K^2\) by Lemma 2.1. For any \(\Lambda\)-module \(M\), define the ideal
+\[I_M := \big\langle \gamma - \alpha \;\big|\; \gamma \in \Gamma,\; \alpha \in 1 + \ell\mathbb{Z}_\ell,\; \exists\, x \in M \setminus \{0\} \text{ with } \operatorname{Ann}_\Lambda(x) = \langle \gamma - \alpha \rangle \big\rangle \;\subseteq\; \Lambda.\]
+Let \(\psi_w : \Lambda \twoheadrightarrow \mathbb{Z}_\ell\) be the continuous ring homomorphism \(\gamma \mapsto w_\ell(\gamma)\), and let \(0 \to J \to P \to P_{\Sigma_K} \to 0\) be the exact sequence of Lemma 2.3 for \(U = B_K\). We show that \(\bigcap_{M} I_M = I_J = \ker(\psi_w)\), where \(M\) runs over all closed \(\Lambda\)-submodules of \(P\) that are \(\Lambda\)-cofinite (meaning \(P/M\) is finitely generated over \(\Lambda\)). Since \(\psi_w\) is recovered from \(\ker(\psi_w)\) via \(\mathbb{Z}_\ell \xrightarrow{\sim} \Lambda/\ker(\psi_w)\), this reconstructs \(w_\ell\) purely from \((P, \Gamma)\) and hence from \(G_K^2\).
+
+First, we prove \(I_J = \ker(\psi_w)\). For any \(\mathbb{Z}_\ell\)-basis \(\{\gamma_1, \dots, \gamma_r\}\) of \(\Gamma\), \(\Lambda/\langle\gamma_1 - w_\ell(\gamma_1), \dots, \gamma_r - w_\ell(\gamma_r)\rangle \cong \mathbb{Z}_\ell\), so \(\ker(\psi_w) = \langle \gamma_i - w_\ell(\gamma_i) \mid 1 \le i \le r \rangle\). By Chebotarev's density theorem, we may choose primes \(\mathfrak{p}_1, \dots, \mathfrak{p}_r \in \mathrm{Primes}_K \setminus \Sigma_K\) with \(\mu_\ell \subset \kappa(\mathfrak{p}_i)\) whose Frobenius images \(\gamma_{\mathfrak{p}_i} \in \Gamma\) reduce to an \(\mathbb{F}_\ell\)-basis of \(\Gamma/\ell\Gamma\), hence form a \(\mathbb{Z}_\ell\)-basis of \(\Gamma\) by Nakayama's lemma. Each factor \(J_{\mathfrak{p}_i} \cong \Lambda/\langle \gamma_{\mathfrak{p}_i} - w_\ell(\gamma_{\mathfrak{p}_i}) \rangle\) contributes \(\gamma_{\mathfrak{p}_i} - w_\ell(\gamma_{\mathfrak{p}_i}) \in I_J\), proving \(\ker(\psi_w) \subseteq I_J\). Conversely, for each \(\mathfrak{p} \notin \Sigma_K\) with \(\mu_\ell \subset \kappa(\mathfrak{p})\), write \(\gamma_{\mathfrak{p}} = \tilde{\gamma}_{\mathfrak{p}}^{\ell^{m_{\mathfrak{p}}} u_{\mathfrak{p}}}\) with \(\tilde{\gamma}_{\mathfrak{p}} \in \Gamma^{\mathrm{prim}}\), \(m_{\mathfrak{p}} \ge 0\), and \(u_{\mathfrak{p}} \in \mathbb{Z}_\ell^\times\). By Lemma 2.4(2), \(J_{\mathfrak{p}} \cong \Lambda/\langle \tilde{\gamma}_{\mathfrak{p}}^{\ell^{m_{\mathfrak{p}}}} - w_\ell(\tilde{\gamma}_{\mathfrak{p}})^{\ell^{m_{\mathfrak{p}}}} \rangle\). Setting \(\mathcal{O}_{\mathfrak{p}} := \mathbb{Z}_\ell[\mu_{\ell^{m_{\mathfrak{p}}}}]\), UFD factorization gives an injection \(J_{\mathfrak{p}} \hookrightarrow \prod_{\eta \in \mu_{\ell^{m_{\mathfrak{p}}}}} \Lambda_{\mathcal{O}_{\mathfrak{p}}} / \langle \tilde{\gamma}_{\mathfrak{p}} - \eta w_\ell(\tilde{\gamma}_{\mathfrak{p}}) \rangle\), where each quotient is a domain by Lemma 2.4(1). If \(x \in J \setminus \{0\}\) has \(\operatorname{Ann}_\Lambda(x) = \langle \gamma - \alpha \rangle\) (\(\alpha \in 1 + \ell\mathbb{Z}_\ell\)), then \(x\) has a nonzero \((\mathfrak{p}, \eta)\)-coordinate, so \((\tilde{\gamma}_{\mathfrak{p}} - \eta w_\ell(\tilde{\gamma}_{\mathfrak{p}})) \mid (\gamma - \alpha)\) in \(\Lambda_{\mathcal{O}_{\mathfrak{p}}}\). By Lemma 2.4(3), \(\gamma = \tilde{\gamma}_{\mathfrak{p}}^\nu\) and \(\alpha = \eta^\nu w_\ell(\tilde{\gamma}_{\mathfrak{p}})^\nu\) for some \(\nu \in \mathbb{Z}_\ell\), whence \(\eta^\nu = \alpha w_\ell(\gamma)^{-1} \in (1 + \ell\mathbb{Z}_\ell) \cap (\mathcal{O}_{\mathfrak{p}}^\times)_{\mathrm{tor}} = \{1\}\). Thus \(\alpha = w_\ell(\gamma)\) and \(\gamma - \alpha \in \ker(\psi_w)\), proving \(I_J = \ker(\psi_w)\).
+
+Next, by Lemma 2.3(2), \(J\) is a closed \(\Lambda\)-submodule of \(P\) and \(P/J \cong P_{\Sigma_K}\) is finitely generated over \(\Lambda\), so \(\bigcap_M I_M \subseteq I_J\). Conversely, let \(M \subseteq P\) be any closed \(\Lambda\)-cofinite submodule, so \(M_0 := M \cap J\) is closed and \(\Lambda\)-cofinite in \(J\). Since \((J/M_0)_{\Lambda\text{-tor}}\) is a finitely generated torsion \(\Lambda\)-module, some \(f \in \Lambda \setminus \{0\}\) satisfies \(f J_{\Lambda\text{-tor}} \subseteq M_0 \subseteq M\). If \(r \ge 2\), then for each basis vector \(v_i \in \Gamma/\ell\Gamma\), Chebotarev's density theorem inductively produces infinitely many primes \(\mathfrak{p}_{i,j} \notin \Sigma_K\) with \(\mu_\ell \subset \kappa(\mathfrak{p}_{i,j})\), \(\gamma_{\mathfrak{p}_{i,j}} \equiv v_i \pmod{\ell\Gamma}\), and pairwise distinct lines \(\mathbb{Z}_\ell \gamma_{\mathfrak{p}_{i,j}}\) (as a finite union of \(1\)-dimensional subspaces of \(\Gamma \cong \mathbb{Z}_\ell^r\) has nonempty open complement). By Lemma 2.4(1),(3), the primes \(\gamma_{\mathfrak{p}_{i,j}} - w_\ell(\gamma_{\mathfrak{p}_{i,j}})\) are pairwise non-associate in the UFD \(\Lambda\), so for each \(i\) some \(\mathfrak{p}_{i,j}\) satisfies \((\gamma_{\mathfrak{p}_{i,j}} - w_\ell(\gamma_{\mathfrak{p}_{i,j}})) \nmid f\). Multiplying the generator of \(J_{\mathfrak{p}_{i,j}} \subseteq J_{\Lambda\text{-tor}}\) by \(f\) produces a nonzero element of \(M\) with annihilator \(\langle \gamma_{\mathfrak{p}_{i,j}} - w_\ell(\gamma_{\mathfrak{p}_{i,j}}) \rangle\), giving \(\ker(\psi_w) \subseteq I_M\). If \(r = 1\) with generator \(\gamma\) of \(\Gamma\), the set \(S := \{\mathfrak{p} \notin \Sigma_K \mid \mu_\ell \subset \kappa(\mathfrak{p}),\, \gamma_{\mathfrak{p}} \in \Gamma^{\mathrm{prim}}\}\) is infinite by Chebotarev, and by Lemma 2.4(2) every \(x \in \big(\prod_{\mathfrak{p} \in S} J_{\mathfrak{p}}\big) \setminus \{0\}\) has annihilator \(\langle \gamma - w_\ell(\gamma) \rangle\). Since \(\prod_{\mathfrak{p} \in S} J_{\mathfrak{p}}\) is not finitely generated over \(\Lambda\) whereas \(J/M_0\) is, their intersection \(\big(\prod_{\mathfrak{p} \in S} J_{\mathfrak{p}}\big) \cap M_0\) is nonzero, yielding \(\gamma - w_\ell(\gamma) \in I_M\). Hence \(I_J \subseteq \bigcap_M I_M\), completing the proof. The preservation of \(H_{\mathrm{cyc},\ell}(K)\) follows immediately.
+\end{proof}
+
+\subsection{\texorpdfstring{Cyclotomic Torsion Quotient and Proof of Theorem A}{Cyclotomic Torsion Quotient and Proof of Theorem A}}
+
+Let \(U \subseteq B_K\) be any open subgroup with fixed field \(M := K_1^U\). Set \(H_U^{\mathrm{cyc}} := U \cap H_{\mathrm{cyc},\ell}(K)\), so that \(K_1^{H_U^{\mathrm{cyc}}} = M \cdot K_{\mathrm{cyc}}^{(\ell)} = M_{\mathrm{cyc}}^{(\ell)}\) with Galois group \(\Gamma_U^{\mathrm{cyc}} := U / H_U^{\mathrm{cyc}} = \operatorname{Gal}(M_{\mathrm{cyc}}^{(\ell)}/M) \cong \mathbb{Z}_\ell\). Choose a topological generator \(\gamma_U\) of \(\Gamma_U^{\mathrm{cyc}}\), and write \(\Lambda_U^{\mathrm{cyc}} := \mathbb{Z}_\ell[[\Gamma_U^{\mathrm{cyc}}]]\). By Lemma 2.1 and Proposition 2.5, the compact \(\Lambda_U^{\mathrm{cyc}}\)-module
+\[P_{U,\mathrm{cyc}} := \big((\widetilde{H}_U^{\mathrm{cyc}})^{\mathrm{ab}}\big)^{(\ell)} = \operatorname{Gal}\big((M_{\mathrm{cyc}}^{(\ell)})^{\mathrm{ab},(\ell)} / M_{\mathrm{cyc}}^{(\ell)}\big)\]
+is determined group-theoretically from \((G_K^2, U)\). Put \(P_{U,\mathrm{cyc},\Sigma_M} := \operatorname{Gal}((M_{\mathrm{cyc}}^{(\ell)})_{\Sigma_M}^{\mathrm{ab},(\ell)} / M_{\mathrm{cyc}}^{(\ell)})\).
+
+\begin{stmt}{Lemma 2.6}
+\emph{There is a canonical short exact sequence of compact \(\Lambda_U^{\mathrm{cyc}}\)-modules}
+\[0 \longrightarrow J_{U,\mathrm{cyc}} \longrightarrow P_{U,\mathrm{cyc}} \longrightarrow P_{U,\mathrm{cyc},\Sigma_M} \longrightarrow 0,\]
+\emph{where:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{\(P_{U,\mathrm{cyc},\Sigma_M}\) is a finitely generated \(\Lambda_U^{\mathrm{cyc}}\)-module of \(\Lambda_U^{\mathrm{cyc}}\)-rank equal to \(r_2(M)\);}
+\item
+  \emph{\(J_{U,\mathrm{cyc}} \cong \prod_{\mathfrak{q} \in \mathrm{Primes}_M \setminus \Sigma_M,\, \mu_\ell \subset \kappa(\mathfrak{q})} \Lambda_U^{\mathrm{cyc}} / \langle \gamma_U^{\ell^{m_{\mathfrak{q}}}} - w_\ell(\gamma_U)^{\ell^{m_{\mathfrak{q}}}} \rangle\) for integers \(m_{\mathfrak{q}} \ge 0\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Statement (1) follows from \cite[{Proposition 11.3.1 and Theorem 11.3.2(ii), (iv)}]{NSW08} (originally due to Iwasawa \cite{Iwa73}). Passing to the projective limit over finite sets \(T \supseteq \Sigma_M\) in \cite[{Theorem 11.3.5}]{NSW08} (using weak Leopoldt \cite[{Theorem 11.3.2(ii)}]{NSW08}) gives the exact sequence with \(J_{U,\mathrm{cyc}} = \prod_{\mathfrak{q} \notin \Sigma_M,\, \mu_\ell \subset \kappa(\mathfrak{q})} \operatorname{Ind}_{\Gamma_{U,\mathfrak{q}}^{\mathrm{cyc}}}^{\Gamma_U^{\mathrm{cyc}}} \mathbb{Z}_\ell(1)\). No finite prime \(\mathfrak{q} \nmid \ell\) splits completely in \(M_{\mathrm{cyc}}^{(\ell)}/M\), so its Frobenius \(\gamma_{\mathfrak{q}} \in \Gamma_U^{\mathrm{cyc}}\) has the form \(\gamma_U^{\ell^{m_{\mathfrak{q}}} u_{\mathfrak{q}}}\) with \(m_{\mathfrak{q}} \ge 0\) and \(u_{\mathfrak{q}} \in \mathbb{Z}_\ell^\times\). Since \(\ell\) is odd and \(\mu_\ell \subset \kappa(\mathfrak{q})\), we have \(\chi_{\mathrm{cyc},\ell}(\operatorname{Frob}_{\mathfrak{q}}) = N_{M/\mathbb{Q}}(\mathfrak{q}) = w_\ell(\gamma_{\mathfrak{q}}) = w_\ell(\gamma_U)^{\ell^{m_{\mathfrak{q}}} u_{\mathfrak{q}}}\). Applying Lemma 2.4(2) (which requires no primitivity) with \(\gamma = \gamma_U^{\ell^{m_{\mathfrak{q}}}}\) and \(u = u_{\mathfrak{q}}\) yields \(\langle \gamma_U^{\ell^{m_{\mathfrak{q}}} u_{\mathfrak{q}}} - w_\ell(\gamma_U)^{\ell^{m_{\mathfrak{q}}} u_{\mathfrak{q}}} \rangle = \langle \gamma_U^{\ell^{m_{\mathfrak{q}}}} - w_\ell(\gamma_U)^{\ell^{m_{\mathfrak{q}}}} \rangle\), proving (2).
+\end{proof}
+
+Define the group-theoretic closed \(\Lambda_U^{\mathrm{cyc}}\)-submodule
+\[\mathcal{T}_U := \overline{\bigcup_{m \ge 0} P_{U,\mathrm{cyc}}\big[\gamma_U^{\ell^m} - w_\ell(\gamma_U)^{\ell^m}\big]} \;\subseteq\; P_{U,\mathrm{cyc}}.\]
+
+\begin{stmt}{Proposition 2.7}
+\emph{The quotient \(P_{U,\mathrm{cyc}} / \mathcal{T}_U\) is a finitely generated \(\Lambda_U^{\mathrm{cyc}}\)-module of \(\Lambda_U^{\mathrm{cyc}}\)-rank unconditionally equal to \(r_2(M)\).}
+\end{stmt}
+
+\begin{proof}
+In the product topology on \(J_{U,\mathrm{cyc}} = \prod_{\mathfrak{q}} J_{U,\mathrm{cyc},\mathfrak{q}}\), the algebraic direct sum \(\bigoplus_{\mathfrak{q}} J_{U,\mathrm{cyc},\mathfrak{q}}\) is dense. Every element \(x \in \bigoplus_{\mathfrak{q}} J_{U,\mathrm{cyc},\mathfrak{q}}\) has finite support \(\{\mathfrak{q}_1, \dots, \mathfrak{q}_t\}\) and is annihilated by \(\gamma_U^{\ell^m} - w_\ell(\gamma_U)^{\ell^m}\) for \(m = \max_i m_{\mathfrak{q}_i}\). Taking closures yields \(J_{U,\mathrm{cyc}} \subseteq \mathcal{T}_U\).
+
+Let \(\pi_\Sigma : P_{U,\mathrm{cyc}} \twoheadrightarrow P_{U,\mathrm{cyc},\Sigma_M}\) be the continuous surjection of Lemma 2.6. Because \(P_{U,\mathrm{cyc},\Sigma_M}\) is finitely generated over the Noetherian local ring \(\Lambda_U^{\mathrm{cyc}}\), its \(\Lambda_U^{\mathrm{cyc}}\)-torsion submodule \(T\) is finitely generated and hence closed in the profinite topology. Every \(P_{U,\mathrm{cyc}}[\gamma_U^{\ell^m} - w_\ell(\gamma_U)^{\ell^m}]\) maps into \(T\), so by continuity \(\pi_\Sigma(\mathcal{T}_U) \subseteq T\). Since \(\ker(\pi_\Sigma) = J_{U,\mathrm{cyc}} \subseteq \mathcal{T}_U\), we obtain \(P_{U,\mathrm{cyc}}/\mathcal{T}_U \cong P_{U,\mathrm{cyc},\Sigma_M}/\pi_\Sigma(\mathcal{T}_U)\), which is finitely generated over \(\Lambda_U^{\mathrm{cyc}}\) of the same \(\Lambda_U^{\mathrm{cyc}}\)-rank \(r_2(M)\) as \(P_{U,\mathrm{cyc},\Sigma_M}\) by Lemma 2.6(1).
+\end{proof}
+
+\begin{proof}[Proof of Theorem A]
+Let \(\tau_2 : G_K^2 \xrightarrow{\sim} G_L^2\) induce \(\tau_1 : B_K \xrightarrow{\sim} B_L\). Fix an odd prime \(\ell\). By Lemma 2.1, Proposition 2.5, and Proposition 2.7, for every open subgroup \(U \subseteq B_K\),
+\[r_2(K_1^U) = \operatorname{rank}_{\Lambda_U^{\mathrm{cyc}}}(P_{U,\mathrm{cyc}}/\mathcal{T}_U) = \operatorname{rank}_{\Lambda_{\tau_1(U)}^{\mathrm{cyc}}}(P_{\tau_1(U),\mathrm{cyc}}/\mathcal{T}_{\tau_1(U)}) = r_2(L_1^{\tau_1(U)}). \tag{2.4}\]
+Setting \(U = B_K\) gives \(r_2(K) = r_2(L)\), and since \(K_1^U\) is totally real if and only if \(r_2(K_1^U) = 0\), (2.4) immediately implies that \(\tau_1\) preserves the set of totally real finite abelian extensions. Let \(V_2(K) := \operatorname{Hom}_{\mathrm{cont}}(B_K, \mathbb{F}_2)\), and for each real place \(v\) of \(K\) let \(c_v \in B_K[2]\) be its complex conjugation and \(\bar{c}_v \in B_K/B_K^2\) its image modulo squares. For any \(\chi \in V_2(K) \setminus \{0\}\) with quadratic fixed field \(M_\chi = K_1^{\ker\chi}\), counting real and complex places of \(M_\chi\) yields
+\[f_K(\chi) := r_2(M_\chi) - 2r_2(K) = \#\{v \text{ real of } K \mid \chi(c_v) = 1\} \;\in\; \{0, 1, \dots, r_1(K)\},\]
+with \(f_K(0) := 0\). By weak approximation, for any subset \(S\) of real places of \(K\) there exists \(\alpha \in K^\times\) negative at \(v \in S\) and positive at all other real places, so among the real places of \(K\) the quadratic extension \(K(\sqrt{\alpha})/K\) ramifies at precisely \(S\). Thus the evaluation functionals \(\chi \mapsto \chi(c_v)\) are \(\mathbb{F}_2\)-linearly independent in \(V_2(K)^*\), the elements \(\bar{c}_v \in B_K/B_K^2\) are pairwise distinct, and \(r_1(K) = \max_{\chi \in V_2(K)} f_K(\chi)\). By (2.4), \(f_K(\chi) = f_L(\chi \circ \tau_1^{-1})\) for all \(\chi \in V_2(K)\), so \(r_1(K) = r_1(L)\) and \([K:\mathbb{Q}] = r_1(K) + 2r_2(K) = [L:\mathbb{Q}]\), proving (1).
+
+Furthermore, for any \(\chi_0 \in V_2(K)\) with \(f_K(\chi_0) = 1\), there is a unique real place \(v\) of \(K\) with \(\chi_0(c_v) = 1\), and for all \(\chi \in V_2(K)\) we have \(f_K(\chi + \chi_0) - f_K(\chi) = +1\) if \(\chi(c_v) = 0\) and \(-1\) if \(\chi(c_v) = 1\). Hence \(c_v^\perp = \{\chi \in V_2(K) \mid f_K(\chi + \chi_0) = f_K(\chi) + 1\}\) is determined by \(f_K\). By Pontryagin duality between \(V_2(K)\) and \(B_K/B_K^2\), the hyperplane \(c_v^\perp\) uniquely determines \(\bar{c}_v \in B_K/B_K^2\). Thus \(\tau_1\) sends \(\{\bar{c}_v \mid v \text{ real of } K\}\) bijectively onto \(\{\bar{c}_w \mid w \text{ real of } L\}\), proving (2).
+\end{proof}
+
+\section{\texorpdfstring{Height-\(1\) Local Theory and Uniform Non-Contamination}{Height-1 Local Theory and Uniform Non-Contamination}}
+
+Throughout \S{}\S{}3--6, fix an odd prime \(\ell\) and a number field \(K\) such that \(r := r_\ell(K) = \operatorname{rank}_{\mathbb{Z}_\ell}(\Gamma_\ell(K)) \ge 2\). Keep the notation \(\Gamma = \Gamma_\ell(K) \cong \mathbb{Z}_\ell^r\), \(\Lambda = \mathbb{Z}_\ell[[\Gamma]]\), \(w = w_\ell : \Gamma \to 1 + \ell\mathbb{Z}_\ell\), \(\Sigma_K = \Sigma_K(\ell)\), and \(\Gamma^{\mathrm{prim}} = \Gamma \setminus \Gamma^\ell\).
+
+\subsection{\texorpdfstring{Structure of \(J_{U,\mathfrak{p}}\) and Computation of \((J_U[f_\gamma])_{\mathfrak{P}_\gamma}\)}{Structure of J(U,p) and Computation of J(U)[f] at P}}
+
+\begin{stmt}{Lemma 3.1}
+\emph{Let \(\mathfrak{p} \in \mathrm{Primes}_K \setminus \Sigma_K\) satisfy \(\mu_\ell \subset \kappa(\mathfrak{p})\), and let \(U \in \mathcal{U}_\ell(K)\). Let \(\gamma_{\mathfrak{p}} \in \Gamma \setminus \{1\}\) be the image of \(\operatorname{Frob}_{\mathfrak{p}}\) in \(\Gamma\), and let \(\delta_{\mathfrak{p}} \in D_{\mathfrak{p}}(\Delta_U)\) be any lift of \(\operatorname{Frob}_{\mathfrak{p}} \in D_{\mathfrak{p}}(\Delta_U)/I_{\mathfrak{p}}(\Delta_U)\).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{As a \(\Lambda[\Delta_U]\)-module,}
+  \[J_{U,\mathfrak{p}} \;\cong\; \Lambda[\Delta_U] \Big/ \big\langle \{i - 1 \mid i \in I_{\mathfrak{p}}(\Delta_U)\},\; \delta_{\mathfrak{p}}\gamma_{\mathfrak{p}} - w(\gamma_{\mathfrak{p}}) \big\rangle. \tag{3.1}\]
+\item
+  \emph{Let \(\gamma \in \Gamma^{\mathrm{prim}}\) with \(w(\gamma) \neq 1\), set \(f_\gamma := \gamma - w(\gamma) \in \Lambda\) (prime in \(\Lambda\) by Lemma 2.4(1)), \(\mathfrak{P}_\gamma := \langle f_\gamma \rangle\), and \(\kappa(\mathfrak{P}_\gamma) := \operatorname{Frac}(\Lambda/\mathfrak{P}_\gamma)\). If \(\gamma_{\mathfrak{p}} \notin \langle\gamma\rangle\), then \(J_{U,\mathfrak{p}}[f_\gamma] = 0\). If \(\gamma_{\mathfrak{p}} \in \langle\gamma\rangle\), then as a \(\kappa(\mathfrak{P}_\gamma)[\Delta_U]\)-module,}
+  \[\big(J_{U,\mathfrak{p}}[f_\gamma]\big)_{\mathfrak{P}_\gamma} \;\cong\; \operatorname{Ind}_{D_{\mathfrak{p}}(\Delta_U)}^{\Delta_U} \kappa(\mathfrak{P}_\gamma). \tag{3.2}\]
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+(1) Since \(\mathfrak{p} \nmid \ell\) and \(K^{(\infty)}/K\) is unramified outside \(\ell\), we have \(I_{\mathfrak{p}}(\mathcal{G}_U) = I_{\mathfrak{p}}(\Delta_U) \times \{1\}\), and \(D_{\mathfrak{p}}(\mathcal{G}_U)\) is topologically generated by \(I_{\mathfrak{p}}(\Delta_U) \times \{1\}\) and \((\delta_{\mathfrak{p}}, \gamma_{\mathfrak{p}})\). Every \(g \in D_{\mathfrak{p}}(G_K)\) acts on the tame pro-\(\ell\) inertia \(I_{\mathfrak{q}'}^{(\ell)} \cong \mathbb{Z}_\ell(1)\) by multiplication by \(\chi_{\mathrm{cyc},\ell}(g)\); hence \(I_{\mathfrak{p}}(G_K)\) acts trivially (as \(\mathfrak{p} \nmid \ell\)) and every Frobenius lift acts by \(N_{K/\mathbb{Q}}(\mathfrak{p}) = w(\gamma_{\mathfrak{p}})\) (as \(\mu_\ell \subset \kappa(\mathfrak{p})\)). This yields (3.1).
+
+(2) Let \(\mathcal{O}\) be the ring of integers of a finite unramified extension of \(\mathbb{Q}_\ell\) containing all \(|\Delta_U|\)-th roots of unity, and set \(\Lambda_{\mathcal{O}} := \mathcal{O}[[\Gamma]]\). Since \(\ell \nmid |\Delta_U|\), \(\Lambda_{\mathcal{O}}[\Delta_U] \cong \prod_{\chi \in \widehat{\Delta}_U} \Lambda_{\mathcal{O}} \cdot e_\chi\). For \(\chi \in \widehat{\Delta}_U\), the \(\chi\)-component of \(J_{U,\mathfrak{p}} \otimes_{\mathbb{Z}_\ell} \mathcal{O}\) vanishes if \(\chi(I_{\mathfrak{p}}(\Delta_U)) \neq 1\) (since then \(\chi(i) - 1 \in \mathcal{O}^\times\) for some \(i \in I_{\mathfrak{p}}(\Delta_U)\)), and otherwise equals \(\Lambda_{\mathcal{O}} / \langle h_\chi \rangle\) with \(h_\chi := \chi(\delta_{\mathfrak{p}})\gamma_{\mathfrak{p}} - w(\gamma_{\mathfrak{p}})\).
+
+Choose a \(\mathbb{Z}_\ell\)-basis \(\{\gamma_1, \dots, \gamma_r\}\) of \(\Gamma\) with \(\gamma_1 = \gamma\), set \(\Gamma^* := \langle\gamma_2, \dots, \gamma_r\rangle\), and consider \(\psi_\gamma : \Lambda_{\mathcal{O}} \twoheadrightarrow \Lambda^*_{\mathcal{O}} := \mathcal{O}[[\Gamma^*]]\) sending \(\gamma \mapsto w(\gamma)\) and fixing \(\Gamma^*\), with \(\ker(\psi_\gamma) = \langle f_\gamma \rangle\). Writing \(\gamma_{\mathfrak{p}} = \gamma^\nu \gamma^*\) (\(\nu \in \mathbb{Z}_\ell\), \(\gamma^* \in \Gamma^*\)), we have \(\psi_\gamma(h_\chi) = \chi(\delta_{\mathfrak{p}}) w(\gamma)^\nu \gamma^* - w(\gamma_{\mathfrak{p}}) \in \Lambda^*_{\mathcal{O}}\), which vanishes if and only if \(\gamma^* = 1\) (i.e., \(\gamma_{\mathfrak{p}} \in \langle\gamma\rangle\)) and \(\chi(\delta_{\mathfrak{p}}) = 1\).
+
+If \(\gamma_{\mathfrak{p}} \notin \langle\gamma\rangle\), then \(f_\gamma \nmid h_\chi\) for all \(\chi\), so \(J_{U,\mathfrak{p}}[f_\gamma] = 0\). If \(\gamma_{\mathfrak{p}} = \gamma^{\ell^m u} \in \langle\gamma\rangle\) (\(m \ge 0\), \(u \in \mathbb{Z}_\ell^\times\)), then for \(\chi(D_{\mathfrak{p}}(\Delta_U)) \neq 1\) the \(\chi\)-component has zero \(f_\gamma\)-torsion; for \(\chi(D_{\mathfrak{p}}(\Delta_U)) = 1\), Lemma 2.4(2) (applied to \(\gamma^{\ell^m}\) without primitivity) gives \(\langle h_\chi \rangle = \langle \gamma^{\ell^m} - w(\gamma)^{\ell^m} \rangle = \langle f_\gamma g_m \rangle\), where \(g_m = \sum_{j=0}^{\ell^m - 1} \gamma^j w(\gamma)^{\ell^m - 1 - j}\) satisfies \(\psi_\gamma(g_m) = \ell^m w(\gamma)^{\ell^m - 1} \neq 0\), so \(f_\gamma \nmid g_m\). Thus \((\Lambda_{\mathcal{O}}/\langle h_\chi \rangle)[f_\gamma] = \langle g_m \rangle / \langle f_\gamma g_m \rangle \cong \Lambda_{\mathcal{O}}/\langle f_\gamma \rangle\), whose localization at \(\mathfrak{P}_\gamma\) is \(1\)-dimensional over \(\kappa(\mathfrak{P}_\gamma) \otimes_{\mathbb{Q}_\ell} \operatorname{Frac}(\mathcal{O})\). Comparing characters over \(\kappa(\mathfrak{P}_\gamma)\) (characteristic \(0\)) gives (3.2).
+\end{proof}
+
+\subsection{\texorpdfstring{Uniform Exact Height-\(1\) Non-Contamination of \(P_{U,\Sigma_M}\)}{Uniform Exact Height-1 Non-Contamination of P(U,Sigma)}}
+
+For every prime \(\mathfrak{p} \mid \ell\) of \(K\), the image of \(D_{\mathfrak{p}}(\Gamma)\) under \(\Gamma \twoheadrightarrow \operatorname{Gal}(K_{\mathrm{cyc}}^{(\ell)}/K) \cong \mathbb{Z}_\ell\) is open and hence nontrivial, so \(D_{\mathfrak{p}}(\Gamma) \neq \{1\}\) can be contained in at most one rank-\(1\) direct summand \(\mathbb{Z}_\ell \cdot \gamma \subseteq \Gamma\). Therefore the \(U\)-independent set
+\[\mathcal{E}_\ell^{\mathrm{loc}}(K) := \Big\{ \mathbb{Z}_\ell \cdot \gamma \;\Big|\; \gamma \in \Gamma^{\mathrm{prim}} \text{ and } \exists\,\mathfrak{p} \mid \ell \text{ in } K \text{ such that } D_{\mathfrak{p}}(\Gamma) \subseteq \mathbb{Z}_\ell \cdot \gamma \Big\}\]
+is finite of cardinality at most \(\#\{\mathfrak{p} \mid \ell \text{ in } K\} \le [K : \mathbb{Q}]\).
+
+\begin{stmt}{Theorem 3.2}
+\emph{Let \(\gamma \in \Gamma^{\mathrm{prim}}\) satisfy \(w(\gamma) \neq 1\) and \(\mathbb{Z}_\ell \cdot \gamma \notin \mathcal{E}_\ell^{\mathrm{loc}}(K)\). Set \(f_\gamma := \gamma - w(\gamma)\) and \(\mathfrak{P}_\gamma := \langle f_\gamma \rangle \subset \Lambda\). Then for \textbf{every} \(U \in \mathcal{U}_\ell(K)\),}
+\[\big(P_{U,\Sigma_M}[f_\gamma]\big)_{\mathfrak{P}_\gamma} = 0. \tag{3.3}\]
+\emph{Consequently, letting \(\mathfrak{S}_K(\gamma) := \{\mathfrak{p} \in \mathrm{Primes}_K \setminus \Sigma_K \mid \mu_\ell \subset \kappa(\mathfrak{p}) \text{ and } \gamma_{\mathfrak{p}} \in \langle\gamma\rangle\}\), whenever \(\mathfrak{S}_K(\gamma)\) is finite there is a canonical isomorphism of \(\kappa(\mathfrak{P}_\gamma)[\Delta_U]\)-modules}
+\[\big(P_U[f_\gamma]\big)_{\mathfrak{P}_\gamma} \;\cong\; \bigoplus_{\mathfrak{p} \in \mathfrak{S}_K(\gamma)} \operatorname{Ind}_{D_{\mathfrak{p}}(\Delta_U)}^{\Delta_U} \kappa(\mathfrak{P}_\gamma). \tag{3.4}\]
+\end{stmt}
+
+\begin{proof}
+Fix \(U \in \mathcal{U}_\ell(K)\) with \(M = K_1^U\) and \(F_U = M \cdot K^{(\infty)}\). Set \(M' := M(\mu_\ell)\) and \(F' := M' \cdot K^{(\infty)} = F_U(\mu_\ell)\). Because \(M'/M\) is abelian of degree \(d_0 \mid (\ell - 1)\) (coprime to \(\ell\)) and unramified outside \(\Sigma_M\), we have \(M' \cap F_U = M\), \(\operatorname{Gal}(F'/M') \cong \Gamma\), and \(M'_{\Sigma_{M'}} = M_{\Sigma_M}\). Thus \(H' := \operatorname{Gal}(M'_{\Sigma_{M'}}/F') \trianglelefteq H := \operatorname{Gal}(M_{\Sigma_M}/F_U)\) with quotient \(G_0 = \operatorname{Gal}(M'/M)\) of order \(d_0 \in \mathbb{Z}_\ell^\times\). Since \(H^i(G_0, \mathbb{Q}_\ell/\mathbb{Z}_\ell) = 0\) (\(i = 1, 2\)), inflation-restriction gives \(H^1(H, \mathbb{Q}_\ell/\mathbb{Z}_\ell) \xrightarrow{\sim} H^1(H', \mathbb{Q}_\ell/\mathbb{Z}_\ell)^{G_0}\), so by duality \(P_{U,\Sigma_M} \cong (P'_{U,\Sigma_{M'}})_{G_0}\) is a \(\Lambda\)-module direct summand of \(P'_{U,\Sigma_{M'}} := \operatorname{Gal}((F')_{\Sigma_{M'}}^{\mathrm{ab},(\ell)}/F')\). Moreover, for each \(\mathfrak{w} \mid \ell\) of \(M'\) above \(\mathfrak{p} \mid \ell\) of \(K\), \(D_{\mathfrak{w}}(\Gamma)\) is open in \(D_{\mathfrak{p}}(\Gamma)\) and thus not contained in \(\langle\gamma\rangle\). Replacing \((M, F_U)\) by \((M', F')\) (which is valid because Lemma 2.3(1)--(2) holds for every open subgroup of \(B_K\)), we set \(F := F'\) and assume \(\mu_\ell \subset M\), so \(r_1(M) = 0\), \(\mu_{\ell^\infty} \subset F\), and \(\chi_{\mathrm{cyc},\ell}|_{G_M} = w|_{G_M}\).
+
+Set \(\Gamma' := \langle\gamma\rangle \cong \mathbb{Z}_\ell\), choose a complement \(\Gamma^* \cong \mathbb{Z}_\ell^d\) (\(d := r - 1 \ge 1\)) with \(\Gamma = \Gamma' \times \Gamma^*\), and put \(E := F^{\Gamma'}\) and \(\overline{\Lambda} := \mathbb{Z}_\ell[[\Gamma^*]] \cong \Lambda/\mathfrak{P}_\gamma\) (via \(\gamma \mapsto w(\gamma)\)). Set \(X := P_{U,\Sigma_M}\) (for the replaced field \(M\)) and \(Y := X/f_\gamma X\). Localizing \(0 \to X[f_\gamma] \to X \xrightarrow{\times f_\gamma} X \to Y \to 0\) at the discrete valuation ring \(\Lambda_{\mathfrak{P}_\gamma}\) (using \(\operatorname{rank}_\Lambda(X) = r_2(M)\) from Lemma 2.3(2)) gives
+\[\operatorname{rank}_{\overline{\Lambda}}(X[f_\gamma]) = \operatorname{rank}_{\overline{\Lambda}}(Y) - r_2(M). \tag{3.5}\]
+
+Under the contragredient left \(\Gamma\)-action \((g \cdot \phi)(x) = \phi(g^{-1}xg)\) on \(X^\vee = H^1(G_{F,\Sigma_M}, \mathbb{Q}_\ell/\mathbb{Z}_\ell)\), the dual of \(Y = X/(\gamma - w(\gamma))X\) is \(Y^\vee = H^1(G_{F,\Sigma_M}, \mathbb{Q}_\ell/\mathbb{Z}_\ell)[\gamma - w(\gamma)^{-1}]\). Twisting by \(\chi_{\mathrm{cyc},\ell}|_{G_M} = w|_{G_M}\) identifies the underlying abelian group of \(Y^\vee\) with \(H^1(G_{F,\Sigma_M}, \mu_{\ell^\infty})^{\Gamma'}\), with the Galois action of \(\gamma^* \in \Gamma^*\) equal to \(w(\gamma^*)\) times its contragredient action on \(Y^\vee\). Applying inflation-restriction to \(1 \to G_{F,\Sigma_M} \to G_{E,\Sigma_M} \to \Gamma' \to 1\) with coefficients in \(\mu_{\ell^\infty}\), we have \(H^2(\Gamma', \mu_{\ell^\infty}) = 0\) (since \(\operatorname{cd}_\ell(\Gamma') = 1\)) and \(H^1(\Gamma', \mu_{\ell^\infty}) = \mu_{\ell^\infty}/(w(\gamma) - 1)\mu_{\ell^\infty} = 0\) (since \(w(\gamma) \neq 1\) and \(\mu_{\ell^\infty}\) is divisible). Hence inflation yields a \(\Gamma^*\)-equivariant isomorphism \(H^1(G_{E,\Sigma_M}, \mu_{\ell^\infty}) \xrightarrow{\sim} H^1(G_{F,\Sigma_M}, \mu_{\ell^\infty})^{\Gamma'}\). Taking Pontryagin duals, for \(Z := H^1(G_{E,\Sigma_M}, \mu_{\ell^\infty})^\vee\) (identified with \(Y\) as an abelian group), the contragredient relation \(\phi((\gamma^*)^{-1} \cdot_Z y) = (\gamma^* \cdot_{Z^\vee} \phi)(y) = \phi(w(\gamma^*)(\gamma^*)^{-1} \cdot_Y y)\) gives \(\gamma^* \cdot_Z y = w(\gamma^*)^{-1}\gamma^* \cdot_Y y\). Thus \(Z\) is obtained from \(Y\) by twisting along the continuous ring automorphism \(\sigma_w^{-1} : \overline{\Lambda} \xrightarrow{\sim} \overline{\Lambda}\), \(\gamma^* \mapsto w(\gamma^*)^{-1}\gamma^*\), so \(Z\) is finitely generated over \(\overline{\Lambda}\) with \(\operatorname{rank}_{\overline{\Lambda}}(Z) = \operatorname{rank}_{\overline{\Lambda}}(Y)\).
+
+For each \(n \ge 0\), set \(\overline{\Gamma}_n := (\Gamma^*)^{\ell^n}\) and \(E_n := E^{\overline{\Gamma}_n}\) (\([E_n : M] = \ell^{dn}\)). Because \(w(\gamma) \neq 1\), \(\mu_{\ell^\infty}(E) = \mu_{\ell^\infty}[w(\gamma) - 1]\) is finite, so both \(H^1(\overline{\Gamma}_n, \mu_{\ell^\infty}(E))\) and \(H^2(\overline{\Gamma}_n, \mu_{\ell^\infty}(E))\) are finite. Inflation-restriction for \(E/E_n\), Kummer theory on \(E_n\), finiteness of \(\operatorname{Cl}_{\Sigma_M}(E_n)\), and Dirichlet's \(S\)-unit theorem (with \(r_1(E_n) = 0\)) give
+\[\operatorname{rank}_{\mathbb{Z}_\ell}(Z_{\overline{\Gamma}_n}) = \operatorname{corank}_{\mathbb{Z}_\ell} H^1(G_{E_n,\Sigma_M}, \mu_{\ell^\infty}) = \operatorname{rank}_{\mathbb{Z}}(\mathcal{O}_{E_n,\Sigma_M}^\times) = r_2(M)\ell^{dn} + g_\ell(E_n) - 1,\]
+where \(g_\ell(E_n)\) is the number of primes of \(E_n\) above \(\ell\). By Lemma 2.2(2), the \(\overline{\Lambda}\)-rank of \(Z\) is given by \(\lim_{n \to \infty} \ell^{-dn} \operatorname{rank}_{\mathbb{Z}_\ell}(Z_{\overline{\Gamma}_n})\). Since \(D_{\mathfrak{w}}(\Gamma) \not\subseteq \langle\gamma\rangle\) for every \(\mathfrak{w} \mid \ell\) of \(M\), the image \(D_{\mathfrak{w}}(\Gamma^*)\) of \(D_{\mathfrak{w}}(\Gamma)\) in \(\Gamma/\Gamma' \cong \Gamma^*\) has \(\mathbb{Z}_\ell\)-rank at least \(1\), so the index \([\Gamma^* : \overline{\Gamma}_n \cdot D_{\mathfrak{w}}(\Gamma^*)]\) is \(O(\ell^{(d-1)n})\) and hence \(\lim_{n \to \infty} \ell^{-dn} g_\ell(E_n) = 0\). Therefore \(\operatorname{rank}_{\overline{\Lambda}}(Y) = \operatorname{rank}_{\overline{\Lambda}}(Z) = r_2(M)\), and (3.5) yields \(\operatorname{rank}_{\overline{\Lambda}}(X[f_\gamma]) = 0\), proving (3.3).
+
+Finally, applying \((-)[f_\gamma]\) to (2.2) and localizing at \(\mathfrak{P}_\gamma\) yields \((J_U[f_\gamma])_{\mathfrak{P}_\gamma} \xrightarrow{\sim} (P_U[f_\gamma])_{\mathfrak{P}_\gamma}\). Because \((-)[f_\gamma]\) commutes with arbitrary products and \(J_{U,\mathfrak{p}}[f_\gamma] = 0\) for \(\mathfrak{p} \notin \mathfrak{S}_K(\gamma)\) by Lemma 3.1(2), when \(\mathfrak{S}_K(\gamma)\) is finite we have \(J_U[f_\gamma] = \bigoplus_{\mathfrak{p} \in \mathfrak{S}_K(\gamma)} J_{U,\mathfrak{p}}[f_\gamma]\), and Lemma 3.1(2) gives (3.4).
+\end{proof}
+
+\section{\texorpdfstring{Self-Adjoint Hecke Idempotents and Uniform Prime-Fiber Finiteness}{Self-Adjoint Hecke Idempotents and Uniform Prime-Fiber Finiteness}}
+
+Let \(K\) be a number field of degree \(n = [K : \mathbb{Q}]\) and \(\ell\) an odd prime with \(r = r_\ell(K) \ge 2\). Let \(\widetilde{K}/\mathbb{Q}\) be the Galois closure of \(K\) inside \(\overline{\mathbb{Q}}\), with \(G = \operatorname{Gal}(\widetilde{K}/\mathbb{Q})\) and \(H = \operatorname{Gal}(\widetilde{K}/K)\). Fix an embedding \(\overline{\mathbb{Q}} \hookrightarrow \mathbb{C}_\ell\), identifying \(\operatorname{Hom}(K, \mathbb{C}_\ell)\) with \(G/H = \{g_1 H, \dots, g_n H\}\) via \(\sigma_j := g_j|_K\).
+
+\subsection{\texorpdfstring{Matrix Rank Bound from Waldschmidt \cite[{Th\'eor\`eme 1.1.p}]{Wal81}}{Matrix Rank Bound from Waldschmidt [Wal81, Th\'eor\`eme 1.1.p]}}
+
+Let \(\log_\ell : \mathbb{C}_\ell^\times \to \mathbb{C}_\ell\) be the Iwasawa \(\ell\)-adic logarithm (\(\log_\ell(\ell) = 0\)), and let \(\mathscr{L}_\ell := \{\log_\ell(\alpha) \mid \alpha \in \overline{\mathbb{Q}}^\times \subset \mathbb{C}_\ell^\times\}\).
+
+\begin{stmt}{Lemma 4.1}
+\emph{Let \(k, m \ge 1\), and let \(M = (\log_\ell(\alpha_{ij})) \in M_{k \times m}(\mathscr{L}_\ell)\) with \(\alpha_{ij} \in \overline{\mathbb{Q}}^\times \cap \mathcal{O}_{\mathbb{C}_\ell}^\times\). Suppose that for all \(d \in \mathbb{Q}^k \setminus \{0\}\) and \(c \in \mathbb{Q}^m \setminus \{0\}\),}
+\[d^T M c = \sum_{i=1}^k \sum_{j=1}^m d_i c_j \log_\ell(\alpha_{ij}) \;\neq\; 0. \tag{4.1}\]
+\emph{Then \(R := \operatorname{rank}_{\mathbb{C}_\ell}(M) \ge \frac{km}{k + m}\). In particular, if \(R \le m - t\) (\(1 \le t \le m - 1\)), then \(k \le \frac{m(m - t)}{t}\).}
+\end{stmt}
+
+\begin{proof}
+Suppose for contradiction that \(km > R(k + m)\) (note \(R \ge 1\) by (4.1)). Let \(F_0 := \mathbb{Q}_\ell(\{\alpha_{ij}\}) \subset \mathbb{C}_\ell\), a finite (hence locally compact) extension of \(\mathbb{Q}_\ell\). Since \(\log_\ell(\mathcal{O}_{F_0}^\times) \subset F_0\), every entry of \(M\) lies in \(F_0\), so \(\operatorname{rank}_{F_0}(M) = R\) and we may factor \(M = AB^T\) over \(F_0\) with rows \(x_1, \dots, x_k \in F_0^R\) of \(A\) and \(y_1, \dots, y_m \in F_0^R\) of \(B\), satisfying \(\langle x_i, y_j \rangle = \log_\ell(\alpha_{ij})\). Let \(\mathcal{D}_\ell := \{z \in F_0 \mid v_\ell(z) > 1/(\ell - 1)\}\) be the convergence domain of \(\exp_\ell\) in \(F_0\). Choosing \(N \in \mathbb{Z}_{>0}\) with \(\alpha_{ij}^N \in 1 + \ell\mathcal{O}_{F_0} \subset 1 + \mathcal{D}_\ell\) and replacing \(x_i\) by \(Nx_i\) ensures \(\langle x_i, y_j \rangle = \log_\ell(\alpha_{ij}^N) \in \mathcal{D}_\ell\) and \(\exp_\ell\langle x_i, y_j \rangle = \alpha_{ij}^N \in \overline{\mathbb{Q}}^\times\).
+
+Set \(X := \sum_{i=1}^k \mathbb{Z} x_i\) and \(Y := \sum_{j=1}^m \mathbb{Z} y_j\) in \(F_0^R\). By (4.1), \(\operatorname{rank}_{\mathbb{Z}}(X) = k\) and \(\operatorname{rank}_{\mathbb{Z}}(Y) = m\), with \(\langle X, Y \rangle \subset \mathcal{D}_\ell\) and \(\exp_\ell\langle X, Y \rangle \subset \overline{\mathbb{Q}}^\times\). Since \(km > R(k + m)\), Waldschmidt's \(p\)-adic theorem \cite[{Deuxi\`eme Partie, \S{}1, Th\'eor\`eme 1.1.p, p. 118}]{Wal81} (building on \cite{Mas81}, applied over the locally compact field \(F_0\)) gives direct sum decompositions \(X = X_1 \oplus X_2\) and \(Y = Y_1 \oplus Y_2\) with \(\langle X_1, Y_2 \rangle = 0\) and, setting \(k_1 := \operatorname{rank}(X_1)\), \(m_1 := \operatorname{rank}(Y_1)\), \(R_1 := \dim_{F_0}(F_0 X_1)\),
+\[\frac{k_1}{R_1} > \frac{k}{R} \qquad \text{and} \qquad m_1 k_1 \le R_1(m_1 + k_1).\]
+Thus \(k_1 > 0\) (\(X_1 \neq 0\)). If \(Y_2 = 0\), then \(m_1 = m\) and \(\frac{m}{m + k} \le \frac{m}{m + k_1} \le \frac{R_1}{k_1} < \frac{R}{k}\), contradicting \(km > R(k + m)\). Hence \(Y_2 \neq 0\) as well. Picking any nonzero \(x = \sum_i d_i x_i \in X_1\) and \(y = \sum_j c_j y_j \in Y_2\) yields \(N\,d^T M c = \langle x, y \rangle = 0\) (hence \(d^T M c = 0\) since \(N > 0\)), contradicting (4.1).
+\end{proof}
+
+\subsection{\texorpdfstring{Logarithmic Embedding and Self-Adjoint Hecke Idempotents}{Logarithmic Embedding and Self-Adjoint Hecke Idempotents}}
+
+Identify \(K \otimes_{\mathbb{Q}} \mathbb{C}_\ell = \mathbb{C}_\ell[G/H]\) and \(\widetilde{K} \otimes_{\mathbb{Q}} \mathbb{C}_\ell = \mathbb{C}_\ell[G]\), with \(\iota : \mathbb{C}_\ell[G/H] \hookrightarrow \mathbb{C}_\ell[G]\) the embedding as right-\(H\)-invariant functions on \(G\) (\(\iota(f)(g) := f(gH)\)). For \(\alpha \in K^\times\) whose \(\ell\)-adic images lie in \(\mathcal{O}_{\mathbb{C}_\ell}^\times\), set \(v(\alpha) := (\log_\ell(\sigma_j(\alpha)))_{j=1}^n \in \mathbb{C}_\ell[G/H]\). Similarly, for any \(\tilde{\alpha} \in \widetilde{K}^\times\) whose \(\ell\)-adic images lie in \(\mathcal{O}_{\mathbb{C}_\ell}^\times\), define \(\tilde{v}(\tilde{\alpha}) := (\log_\ell(g(\tilde{\alpha})))_{g \in G} \in \mathbb{C}_\ell[G]\) (so \(\tilde{v}(\alpha) = \iota(v(\alpha))\) for \(\alpha \in K^\times\)). Put \(V_{\mathcal{U}} := \operatorname{span}_{\mathbb{C}_\ell}\{v(u) \mid u \in \mathcal{O}_K^\times\}\) and \(\widetilde{V}_{\mathcal{U}} := \operatorname{span}_{\mathbb{C}_\ell}\{\tilde{v}(u) \mid u \in \mathcal{O}_{\widetilde{K}}^\times\}\).
+
+By global class field theory, the local-unit quotient \(\big((\prod_{\mathfrak{p} \mid \ell} \mathcal{O}_{K,\mathfrak{p}}^\times) / \overline{\mathcal{O}_K^\times}\big)/\mathrm{tor}\) (where \(\overline{\mathcal{O}_K^\times}\) is the closure of the diagonal image of \(\mathcal{O}_K^\times\) in \(\prod_{\mathfrak{p} \mid \ell} \mathcal{O}_{K,\mathfrak{p}}^\times\)) embeds into \(\Gamma_\ell(K)\) with finite cokernel (bounded by the class number \(h_K\)). Consequently, \(\operatorname{rank}_{\mathbb{Z}_\ell}(\overline{\mathcal{O}_K^\times}) = n - r\) unconditionally (without assuming Leopoldt's conjecture). Since \(\log_\ell\) has finite kernel on \(\prod_{\mathfrak{p} \mid \ell} \mathcal{O}_{K,\mathfrak{p}}^\times\) and \(\mathbb{C}_\ell\) is flat over \(\mathbb{Z}_\ell\), tensoring with \(\mathbb{C}_\ell\) preserves \(\mathbb{Z}_\ell\)-rank and induces an isomorphism
+\[W := \Gamma_\ell(K) \otimes_{\mathbb{Z}_\ell} \mathbb{C}_\ell \;\xrightarrow{\;\sim\;}\; \mathbb{C}_\ell[G/H]/V_{\mathcal{U}}, \qquad d_{\mathcal{U}} := \dim_{\mathbb{C}_\ell}(V_{\mathcal{U}}) = \operatorname{rank}_{\mathbb{Z}_\ell}(\overline{\mathcal{O}_K^\times}) = n - r \le n - 2, \tag{4.2}\]
+mapping \(\gamma_{\mathfrak{p}}\) (for \(\mathfrak{p} \nmid \ell\) with \(\mathfrak{p}^{h_K} = (\alpha_{\mathfrak{p}})\)) to \(\pm \frac{1}{h_K} v(\alpha_{\mathfrak{p}}) \bmod V_{\mathcal{U}}\). Put \(\widetilde{W} := \mathbb{C}_\ell[G]/\widetilde{V}_{\mathcal{U}}\).
+
+\begin{stmt}{Lemma 4.2}
+\emph{The induced map \(\bar{\iota} : W \hookrightarrow \widetilde{W}\) is injective, i.e., \(\iota(\mathbb{C}_\ell[G/H]) \cap \widetilde{V}_{\mathcal{U}} = \iota(V_{\mathcal{U}})\).}
+\end{stmt}
+
+\begin{proof}
+Define the right-\(H\)-averaging map \(\pi_H : \mathbb{C}_\ell[G] \to \mathbb{C}_\ell[G/H]\) by \((\pi_H f)(gH) := \frac{1}{|H|} \sum_{h \in H} f(gh)\). Then \(\pi_H \circ \iota = \operatorname{id}_{\mathbb{C}_\ell[G/H]}\), and for every \(u \in \mathcal{O}_{\widetilde{K}}^\times\) we have \(\pi_H(\tilde{v}(u)) = \frac{1}{|H|} v(N_{\widetilde{K}/K}(u)) \in V_{\mathcal{U}}\), whence \(\pi_H(\widetilde{V}_{\mathcal{U}}) \subseteq V_{\mathcal{U}}\). Thus if \(\iota(w) \in \widetilde{V}_{\mathcal{U}}\), then \(w = \pi_H(\iota(w)) \in V_{\mathcal{U}}\).
+\end{proof}
+
+For each subgroup \(D \le G\), define the left \(G\)-equivariant \(\mathbb{Q}\)-linear map \(\Phi_{H,D} : \mathbb{Q}[G/H] \to \mathbb{Q}[G/D]\) by \(\Phi_{H,D}(e_{g H}) := \sum_{x D \in g H D / D} e_{x D}\), and set \(K_{H,D} := \ker(\Phi_{H,D})\) and \(m_D := \operatorname{rank}_{\mathbb{Q}}(\Phi_{H,D}) = n - \dim_{\mathbb{Q}}(K_{H,D})\). If \(\mathfrak{q} \in \mathrm{Primes}_K \setminus \Sigma_K\) lies over a rational prime \(q \nmid d_{\widetilde{K}}\) and \(\mathfrak{Q} \mid \mathfrak{q}\) is a prime of \(\widetilde{K}\) with decomposition group \(D := D_{\mathfrak{Q}}(\widetilde{K}/\mathbb{Q}) \le G\), then identifying primes of \(\widetilde{K}\) above \(q\) with \(G/D\) via \(g D \leftrightarrow g(\mathfrak{Q})\), the prime-ideal divisor of \(\sigma_j(\mathfrak{q})\mathcal{O}_{\widetilde{K}} = g_j(\mathfrak{q}\mathcal{O}_{\widetilde{K}})\) is precisely \(\Phi_{H,D}(e_{g_j H})\).
+
+For \(c = \sum_{j=1}^n c_j e_{g_j H} \in \mathbb{Q}[G/H]\), define the right-translation operator \(\gamma_c := \sum_{j=1}^n c_j g_j \in \mathbb{Q}[G]\) on \(\mathbb{C}_\ell[G]\) by \((f \cdot \gamma_c)(x) := \sum_j c_j f(x g_j)\).
+
+\begin{stmt}{Lemma 4.3}[{Self-adjoint Hecke idempotent dichotomy}]
+\emph{For any \(D \le G\), the \(\mathbb{C}_\ell\)-subspace}
+\[W_{H,D} := \Big\{ \bar{w} \in W \;\Big|\; \iota(w) \cdot \gamma_c \in \widetilde{V}_{\mathcal{U}} \;\;\forall\, c \in K_{H,D} \Big\} \;\subseteq\; W\]
+\emph{is well-defined, and:}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{For every unramified prime \(\mathfrak{q} \in \mathrm{Primes}_K \setminus \Sigma_K\) of decomposition type \(D\), \(\overline{v(\alpha_{\mathfrak{q}})} \in W_{H,D}\).}
+\item
+  \emph{If \(W_{H,D} = W\), then \(K_{H,D} \otimes_{\mathbb{Q}} \mathbb{C}_\ell \subseteq V_{\mathcal{U}}\) inside \(\mathbb{C}_\ell[G/H]\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Well-definedness follows because for \(u \in \mathcal{O}_K^\times\) and \(c \in \mathbb{Z}[G/H]\), \(\tilde{u} := \prod_j g_j(u)^{c_j} \in \mathcal{O}_{\widetilde{K}}^\times\) satisfies \(\iota(v(u)) \cdot \gamma_c = \tilde{v}(\tilde{u}) \in \widetilde{V}_{\mathcal{U}}\).
+
+(1) If \(c \in K_{H,D} \cap \mathbb{Z}[G/H]\), then \(\Phi_{H,D}(c) = 0\) implies \(\prod_j g_j(\mathfrak{q})^{c_j} \mathcal{O}_{\widetilde{K}} = \mathcal{O}_{\widetilde{K}}\), so \(\beta := \prod_j g_j(\alpha_{\mathfrak{q}})^{c_j} \in \mathcal{O}_{\widetilde{K}}^\times\) and \(\iota(v(\alpha_{\mathfrak{q}})) \cdot \gamma_c = \tilde{v}(\beta) \in \widetilde{V}_{\mathcal{U}}\).
+
+(2) Assume \(W_{H,D} = W\). Let \(\Pi : \mathbb{Q}[G/H] \to K_{H,D}\) be the \(G\)-equivariant orthogonal projection with respect to the standard \(G\)-invariant inner product \(\langle e_{g_1 H}, e_{g_2 H} \rangle = \delta_{g_1 H, g_2 H}\), and set \(c_0 := \Pi(e_H) \in K_{H,D}\). Viewing \(c_0\) as a right-\(H\)-invariant function \(c_0(g) = \langle c_0, e_{gH} \rangle\) on \(G\):
+- \(c_0(g) = \langle \Pi(e_H), e_{gH} \rangle = \langle e_H, g \cdot \Pi(e_H) \rangle = \langle e_{g^{-1}H}, c_0 \rangle = c_0(g^{-1})\) for all \(g \in G\);
+- for any \(v = \sum_j a_j e_{g_j H} \in K_{H,D}\), \(v = \Pi(v) = \sum_j a_j (g_j \cdot c_0)\), so \(\{g_0 \cdot c_0 \mid g_0 \in G\}\) spans \(K_{H,D}\).
+
+For any \(g_0, x \in G\), evaluating \(\iota(e_{g_0 H}) \cdot \gamma_{c_0}\) at \(x\) picks out the unique coset \(g_j H = x^{-1} g_0 H\), giving
+\[(\iota(e_{g_0 H}) \cdot \gamma_{c_0})(x) = c_0(x^{-1} g_0) = c_0(g_0^{-1} x) = (g_0 \cdot c_0)(x).\]
+Since \(W_{H,D} = W\), \(\iota(g_0 \cdot c_0) = \iota(e_{g_0 H}) \cdot \gamma_{c_0} \in \widetilde{V}_{\mathcal{U}}\), so Lemma 4.2 gives \(g_0 \cdot c_0 \in V_{\mathcal{U}}\) for all \(g_0 \in G\). Hence \(K_{H,D} \otimes_{\mathbb{Q}} \mathbb{C}_\ell \subseteq V_{\mathcal{U}}\).
+\end{proof}
+
+\subsection{\texorpdfstring{Uniform Finite-Fiber Theorem}{Uniform Finite-Fiber Theorem}}
+
+Define the finite union of proper \(\mathbb{C}_\ell\)-subspaces
+\[\mathcal{W}_{\mathrm{bad}}(K) := \bigcup_{\substack{D \le G \\ W_{H,D} \subsetneq W}} W_{H,D} \;\subsetneq\; W.\]
+
+\begin{stmt}{Theorem 4.4}
+\emph{Let \(K\) be a number field of degree \(n\) and \(\ell\) an odd prime with \(r = r_\ell(K) \ge 2\).}
+
+\begin{enumerate}
+\tightlist
+\item
+  \emph{There is a constant \(C_K \ge 1\) depending only on \(K\) such that for every \(\gamma \in \Gamma_\ell(K)^{\mathrm{prim}}\) whose image in \(W\) lies outside \(\mathcal{W}_{\mathrm{bad}}(K)\), we have \(|\mathfrak{S}_K(\gamma)| \le C_K\).}
+\item
+  \emph{For \textbf{any} proper \(\mathbb{C}_\ell\)-subspace \(E \subsetneq W\), at most \(n(n - 1)\) rational primes \(p \neq \ell\) splitting completely in \(\widetilde{K}\) can have a prime \(\mathfrak{p} \mid p\) of \(K\) whose Frobenius image in \(W\) lies in \(E\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+(1) Let \(\gamma \in \Gamma_\ell(K)^{\mathrm{prim}}\) have image \(\bar{w}_0 \in W \setminus \mathcal{W}_{\mathrm{bad}}(K)\) with lift \(w_0 \in \mathbb{C}_\ell[G/H]\). Any prime \(\mathfrak{q} \in \mathfrak{S}_K(\gamma)\) either divides \(d_{\widetilde{K}}\) (at most \(n \cdot \omega(d_{\widetilde{K}})\) primes) or is unramified of some type \(D \le G\). If at least one unramified \(\mathfrak{q} \in \mathfrak{S}_K(\gamma)\) of type \(D\) exists, Lemma 4.3(1) gives \(\bar{w}_0 \in W_{H,D}\), so \(\bar{w}_0 \notin \mathcal{W}_{\mathrm{bad}}(K)\) forces \(W_{H,D} = W\), and hence \(K_{H,D} \otimes_{\mathbb{Q}} \mathbb{C}_\ell \subseteq V_{\mathcal{U}}\) by Lemma 4.3(2).
+
+Set \(m := m_D = n - \dim_{\mathbb{Q}}(K_{H,D})\). Since \(K_{H,D} \otimes_{\mathbb{Q}} \mathbb{C}_\ell \subseteq V_{\mathcal{U}}\) and \(\dim_{\mathbb{C}_\ell}(V_{\mathcal{U}}) = n - r\) by (4.2), we have \(n - m = \dim_{\mathbb{Q}}(K_{H,D}) \le n - r\), whence \(m \ge r \ge 2\) (so \(t := r - 1\) satisfies \(1 \le t \le m - 1\)). Choose an integral basis \(e'_1, \dots, e'_m\) of \(K_{H,D}^\perp \subseteq \mathbb{Q}[G/H]\), and let \(P_1 : \mathbb{C}_\ell[G/H] \to \mathbb{C}_\ell^m\) be \(P_1(v) := (\langle e'_1, v \rangle, \dots, \langle e'_m, v \rangle)\). Then \(\ker(P_1) = K_{H,D} \otimes_{\mathbb{Q}} \mathbb{C}_\ell \subseteq V_{\mathcal{U}}\), so by (4.2),
+\[\dim_{\mathbb{C}_\ell}\big(P_1(\mathbb{C}_\ell w_0 + V_{\mathcal{U}})\big) \le (n - r) - (n - m) + 1 = m - (r - 1) \le m - 1.\]
+Let \(\mathfrak{q}_1, \dots, \mathfrak{q}_k \in \mathfrak{S}_K(\gamma)\) be unramified of type \(D\) over distinct rational primes \(q_1, \dots, q_k \nmid \ell d_{\widetilde{K}}\), and let \(M_0 \in M_{k \times m}(\mathscr{L}_\ell)\) have \(i\)-th row \(P_1(v(\alpha_{\mathfrak{q}_i}))\). Then \(\operatorname{rank}_{\mathbb{C}_\ell}(M_0) \le m - (r - 1) \le m - 1\). For any \(d \in \mathbb{Z}^k \setminus \{0\}\) and \(a \in \mathbb{Z}^m \setminus \{0\}\), \(c := \sum_b a_b e'_b \in K_{H,D}^\perp \setminus \{0\}\) satisfies \(\Phi_{H,D}(c) \neq 0\); picking \(i_0\) with \(d_{i_0} \neq 0\), the element \(\beta := \prod_{i,j} g_j(\alpha_{\mathfrak{q}_i})^{d_i c_j} \in \widetilde{K}^\times \cap \mathcal{O}_{\mathbb{C}_\ell}^\times\) has nonzero prime-ideal valuation vector \(h_K d_{i_0} \Phi_{H,D}(c) \neq 0\) above \(q_{i_0} \neq \ell\), so \(\beta\) is not a root of unity. Since \(\ker(\log_\ell|_{\mathcal{O}_{\mathbb{C}_\ell}^\times})\) consists solely of roots of unity, we have \(d^T M_0 a = \log_\ell(\beta) \neq 0\). Applying Lemma 4.1 with \(t = r - 1 \in [1, m - 1]\) gives \(k \le m(m - 1) \le n(n - 1)\). Summing over all \(D \le G\) (each rational prime having at most \(n\) primes of \(K\) above it) yields \(|\mathfrak{S}_K(\gamma)| \le C_K := n\omega(d_{\widetilde{K}}) + n^2(n - 1)|\operatorname{Sub}(G)|\).
+
+(2) Let \(\widetilde{E} \subsetneq \mathbb{C}_\ell[G/H]\) be the preimage of \(E \subsetneq W\), so \(\dim_{\mathbb{C}_\ell}(\widetilde{E}) \le n - 1\). For primes \(\mathfrak{p}_1, \dots, \mathfrak{p}_k\) over distinct rational primes \(p_i \neq \ell\) splitting completely in \(\widetilde{K}\) (\(D = \{1\}\), \(K_{H,\{1\}} = 0\), \(m = n\)) with \(v(\alpha_{\mathfrak{p}_i}) \in \widetilde{E}\), the \(k \times n\) matrix \(M_0 = (\log_\ell(\sigma_j(\alpha_{\mathfrak{p}_i})))\) has rank \(\le n - 1\) and satisfies (4.1), so Lemma 4.1 gives \(k \le n(n - 1)\).
+\end{proof}
+
+\section{\texorpdfstring{Subgroup-Covering Uniqueness and Pro-\(q\) Local Recovery}{Subgroup-Covering Uniqueness and Pro-q Local Recovery}}
+
+\begin{stmt}{Lemma 5.1}
+\emph{Let \(C \ge 1\), let \(\Delta\) be a finite abelian group all of whose prime divisors exceed \(C\), let \(k \le C\), let \(H_1, \dots, H_k\) and \(H'_1, \dots, H'_k\) be subgroups of \(\Delta\), and let \(F_1\) be a field of characteristic \(0\). If \(\bigoplus_{i=1}^k \operatorname{Ind}_{H_i}^\Delta F_1 \cong \bigoplus_{j=1}^k \operatorname{Ind}_{H'_j}^\Delta F_1\) as \(F_1[\Delta]\)-modules, then \(\{H_1, \dots, H_k\} = \{H'_1, \dots, H'_k\}\) as multisets.}
+\end{stmt}
+
+\begin{proof}
+Passing to \(\overline{F}_1\) and comparing multiplicities of characters \(\chi \in \widehat{\Delta}\) gives \(\sum_{i=1}^k \mathbf{1}_{A_i} = \sum_{j=1}^k \mathbf{1}_{B_j}\), where \(A_i = H_i^\perp\) and \(B_j = (H'_j)^\perp\). We induct on \(k\). For \(k \ge 1\), pick \(M\) of maximal order among \(\{A_i, B_j\}\), say \(M = A_1\). If \(M \notin \{B_1, \dots, B_k\}\), then each \(M \cap B_j\) is a proper subgroup of \(M\), hence has index \(\ge p_{\min}(\Delta) \ge k + 1\), so \(|\bigcup_{j=1}^k (M \cap B_j)| \le \frac{k}{k+1}|M| < |M|\). Evaluating the indicator sum at any \(x \in M \setminus \bigcup_j B_j\) gives \(\ge 1 = 0\), a contradiction. Thus \(M = B_{j_0}\); cancel \(\mathbf{1}_M\) and conclude by induction and duality.
+\end{proof}
+
+Now let \(\tau_2 : G_K^2 \xrightarrow{\sim} G_L^2\) with \(r_\ell(K) = r_\ell(L) \ge 2\) (\(\ell\) odd) and \(n = [K : \mathbb{Q}] = [L : \mathbb{Q}]\) (Theorem A), inducing \(\tau_1 : B_K \xrightarrow{\sim} B_L\), \(\tau_\Gamma : \Gamma_\ell(K) \xrightarrow{\sim} \Gamma_\ell(L)\) (preserving \(w_\ell\) by Proposition 2.5), and \(\tau_W : W_K \xrightarrow{\sim} W_L\). Put \(C := \max(C_K, C_L, \ell)\), and let \(\mathcal{G}_\ell(K, L)\) be the set of all \(\gamma \in \Gamma_\ell(K)^{\mathrm{prim}}\) such that: (i) \(w_\ell(\gamma) \neq 1\); (ii) \(\mathbb{Z}_\ell\gamma \notin \mathcal{E}_\ell^{\mathrm{loc}}(K)\) and \(\mathbb{Z}_\ell\tau_\Gamma(\gamma) \notin \mathcal{E}_\ell^{\mathrm{loc}}(L)\); (iii) the image of \(\gamma\) in \(W_K\) lies outside \(\mathcal{W}_{\mathrm{bad}}(K) \cup \tau_W^{-1}(\mathcal{W}_{\mathrm{bad}}(L))\); and (iv) \(\mathfrak{S}_K(\gamma) \neq \emptyset\).
+
+\begin{stmt}{Proposition 5.2}
+\emph{For every \(\gamma \in \mathcal{G}_\ell(K, L)\), we have \(1 \le |\mathfrak{S}_K(\gamma)| = |\mathfrak{S}_L(\tau_\Gamma(\gamma))| \le C\), and there exists a bijection \(\phi_\gamma : \mathfrak{S}_K(\gamma) \xrightarrow{\sim} \mathfrak{S}_L(\tau_\Gamma(\gamma))\) such that for every prime \(q > C\) and every \(\mathfrak{p} \in \mathfrak{S}_K(\gamma)\),}
+\[\tau_1^{(q)}\big(D_{\mathfrak{p}}^{(q)}\big) = D_{\phi_\gamma(\mathfrak{p})}^{(q)}. \tag{5.1}\]
+\end{stmt}
+
+\begin{proof}
+Set \(\gamma' := \tau_\Gamma(\gamma)\). By Theorem 4.4(1), both fibers have size \(\le C\). Let \(\mathcal{U}_{>C}(K) \subseteq \mathcal{U}_\ell(K)\) be the cofiltered family of open subgroups \(U \subseteq B_K\) whose index \([B_K : U]\) has all prime divisors \(> C\). For every \(U \in \mathcal{U}_{>C}(K)\) with \(U' := \tau_1(U)\), Theorem 3.2 (eq. (3.4)) gives an isomorphism of \(\kappa(\mathfrak{P}_\gamma)[\Delta_U]\)-modules
+\[\bigoplus_{\mathfrak{p} \in \mathfrak{S}_K(\gamma)} \operatorname{Ind}_{D_{\mathfrak{p}}(\Delta_U)}^{\Delta_U} \kappa(\mathfrak{P}_\gamma) \;\cong\; \bigoplus_{\mathfrak{q} \in \mathfrak{S}_L(\gamma')} \operatorname{Ind}_{\bar{\tau}_1^{-1}(D_{\mathfrak{q}}(\Delta_{U'}))}^{\Delta_U} \kappa(\mathfrak{P}_\gamma).\]
+Taking \(U = B_K\) yields \(|\mathfrak{S}_K(\gamma)| = |\mathfrak{S}_L(\gamma')| =: k \in [1, C]\). For each \(U \in \mathcal{U}_{>C}(K)\), Lemma 5.1 shows that the finite set \(\mathcal{B}(U)\) of bijections \(\phi : \mathfrak{S}_K(\gamma) \xrightarrow{\sim} \mathfrak{S}_L(\gamma')\) satisfying \(\bar{\tau}_1(D_{\mathfrak{p}}(\Delta_U)) = D_{\phi(\mathfrak{p})}(\Delta_{U'})\) is nonempty. Since \(\mathcal{B}(U_1) \subseteq \mathcal{B}(U_2)\) whenever \(U_1 \subseteq U_2\) and all \(\mathcal{B}(U)\) are nonempty subsets of the finite set of all bijections \(\mathfrak{S}_K(\gamma) \xrightarrow{\sim} \mathfrak{S}_L(\gamma')\), the cofiltered intersection \(\bigcap_{U \in \mathcal{U}_{>C}(K)} \mathcal{B}(U)\) is nonempty; any \(\phi_\gamma\) in this intersection satisfies (5.1) upon passing to the inverse limit over \(q\)-power-index subgroups \(U \in \mathcal{U}_{>C}(K)\).
+\end{proof}
+
+\begin{stmt}{Corollary 5.3}
+\emph{For \(\gamma \in \mathcal{G}_\ell(K, L)\) and \(\mathfrak{p} \in \mathfrak{S}_K(\gamma)\) with residue characteristic \(p_{\mathfrak{p}} > C\), put \(\mathfrak{q} := \phi_\gamma(\mathfrak{p})\). Then \(p_{\mathfrak{q}} = p_{\mathfrak{p}} =: p\), \([L_{\mathfrak{q}} : \mathbb{Q}_p] = [K_{\mathfrak{p}} : \mathbb{Q}_p]\), and \(\tau_1^{(q)}(I_{\mathfrak{p}}^{(q)}) = I_{\mathfrak{q}}^{(q)}\) for every prime \(q > C\) with \(q \neq p\).}
+\end{stmt}
+
+\begin{proof}
+By the Grunwald--Wang theorem \cite[{Theorem 9.2.8}]{NSW08} (cf.~\cite{AT68}), for every odd prime \(q\) (never in the special case) the local-to-global map \((G_{K_{\mathfrak{p}}}^{\mathrm{ab}})^{(q)} \hookrightarrow (G_K^{\mathrm{ab}})^{(q)} = B_K^{(q)}\) is injective. By local class field theory, \(D_{\mathfrak{p}}^{(q)} \cong \mathbb{Z}_q \times (\kappa(\mathfrak{p})^\times)^{(q)}\) has \(\mathbb{Z}_q\)-rank \(1\) for odd \(q \neq p_{\mathfrak{p}}\), while \(D_{\mathfrak{p}}^{(p_{\mathfrak{p}})} \cong \mathbb{Z}_{p_{\mathfrak{p}}}^{[K_{\mathfrak{p}}:\mathbb{Q}_{p_{\mathfrak{p}}}]+1} \times \mu_{p_{\mathfrak{p}}^a}\) has \(\mathbb{Z}_{p_{\mathfrak{p}}}\)-rank \([K_{\mathfrak{p}}:\mathbb{Q}_{p_{\mathfrak{p}}}] + 1 \ge 2\). By (5.1), \(p_{\mathfrak{q}} = p_{\mathfrak{p}}\) and \([L_{\mathfrak{q}}:\mathbb{Q}_p] = [K_{\mathfrak{p}}:\mathbb{Q}_p]\). For \(q > C\) with \(q \neq p\), the wild inertia is pro-\(p\), so \(I_{\mathfrak{p}}^{(q)} = (\kappa(\mathfrak{p})^\times)^{(q)} = (D_{\mathfrak{p}}^{(q)})_{\mathrm{tor}}\) is the exact torsion subgroup of \(D_{\mathfrak{p}}^{(q)}\), which is preserved by \(\tau_1^{(q)}\).
+\end{proof}
+
+\section{\texorpdfstring{Proofs of Theorem B and Corollary C}{Proofs of Theorem B and Corollary C}}
+
+Write \(\mathrm{Spl}(E_0)\) for the set of rational primes splitting completely in a number field \(E_0\), and \(S_1 \doteq S_2\) for equality up to a finite set. Note that every \(p \in \mathrm{Spl}(K(\mu_\ell))\) satisfies \(p \neq \ell\) (as \(\ell\) ramifies in \(\mathbb{Q}(\mu_\ell)\)) and \(p \in \mathrm{Spl}(K) = \mathrm{Spl}(\widetilde{K})\). Let \(\mathcal{P}_{\mathrm{exc}}(K)\) be the set of rational primes \(p \in \mathrm{Spl}(K(\mu_\ell))\) such that either \(p \le C\), \(p \mid d_K d_L\), or some \(\mathfrak{p} \mid p\) of \(K\) maps into \(\mathcal{W}_{\mathrm{bad}}(K) \cup \tau_W^{-1}(\mathcal{W}_{\mathrm{bad}}(L))\) or has Frobenius line in \(\mathcal{E}_\ell^{\mathrm{loc}}(K) \cup \tau_\Gamma^{-1}(\mathcal{E}_\ell^{\mathrm{loc}}(L))\). Since these form a finite family of proper \(\mathbb{C}_\ell\)-subspaces of \(W_K\) (as \(\dim W_K \ge 2\)), Theorem 4.4(2) implies \(\mathcal{P}_{\mathrm{exc}}(K)\) is finite, and symmetrically \(\mathcal{P}_{\mathrm{exc}}(L)\) is finite.
+
+For every \(p \in \mathrm{Spl}(K(\mu_\ell)) \setminus \mathcal{P}_{\mathrm{exc}}(K)\), patching the bijections \(\phi_{\tilde{\gamma}_{\mathfrak{p}}}\) across the distinct lines \(\mathbb{Z}_\ell \tilde{\gamma}_{\mathfrak{p}}\) (distinct lines have disjoint fibers) defines an injective map \(\Phi_p : \{\mathfrak{p} \mid p \text{ in } K\} \to \{\mathfrak{q} \mid p \text{ in } L\}\) with \([L_{\Phi_p(\mathfrak{p})} : \mathbb{Q}_p] = 1\) (Corollary 5.3). Since the domain has size \(n = [L:\mathbb{Q}]\), \(\Phi_p\) is a bijection and \(p \in \mathrm{Spl}(L(\mu_\ell))\).
+
+\needspace{5\baselineskip}
+
+\begin{stmt}{Proposition 6.1}
+\begin{enumerate}
+\tightlist
+\item
+  \emph{\(\mathrm{Spl}(K(\mu_\ell)) \doteq \mathrm{Spl}(L(\mu_\ell))\), so \(\Omega := \widetilde{K(\mu_\ell)} = \widetilde{L(\mu_\ell)}\).}
+\item
+  \emph{For any prime \(q > C\) and any open \(q\)-power-index subgroup \(U \subseteq B_K\) with \(M = K_1^U\), \(U' := \tau_1(U)\), and \(N = L_1^{U'}\), we have \(\mathrm{Spl}(M(\mu_\ell)) \doteq \mathrm{Spl}(N(\mu_\ell))\), and hence \(\widetilde{M(\mu_\ell)} = \widetilde{N(\mu_\ell)}\).}
+\end{enumerate}
+\end{stmt}
+
+\begin{proof}
+Statement (1) follows from \(\mathrm{Spl}(K(\mu_\ell)) \setminus \mathcal{P}_{\mathrm{exc}}(K) \subseteq \mathrm{Spl}(L(\mu_\ell))\), symmetry, and Bauer's theorem \cite[{Satz I}]{Bau16}. For (2), if \(p \in \mathrm{Spl}(M(\mu_\ell)) \setminus (\mathcal{P}_{\mathrm{exc}}(K) \cup \{p' \mid d_M d_N\})\), then every \(\mathfrak{p}_i \mid p\) of \(K\) satisfies \(D_{\mathfrak{p}_i}^{(q)} \subseteq U^{(q)}\), so \(D_{\Phi_p(\mathfrak{p}_i)}^{(q)} = \tau_1^{(q)}(D_{\mathfrak{p}_i}^{(q)}) \subseteq \tau_1^{(q)}(U^{(q)}) = (U')^{(q)}\) for all \(i = 1, \dots, n\); thus \(p \in \mathrm{Spl}(N(\mu_\ell))\). Symmetry and Bauer's theorem \cite[{Satz I}]{Bau16} yield \(\widetilde{M(\mu_\ell)} = \widetilde{N(\mu_\ell)}\).
+\end{proof}
+
+Fix a rational prime \(q > \max(C, h_K, h_L, [\Omega : \mathbb{Q}])\).
+
+\begin{stmt}{Lemma 6.2}
+\emph{There exists a rational prime \(p_0 \notin \mathcal{P}_{\mathrm{exc}}(K) \cup \mathcal{P}_{\mathrm{exc}}(L)\) with \(p_0 > q\), \(p_0 \nmid d_K d_L\), splitting completely in \(\Omega(\mu_q, (\mathcal{O}_K^\times)^{1/q})\). For any prime \(\mathfrak{p}_0 \mid p_0\) of \(K\), there exists a cyclic degree-\(q\) extension \(M/K\) ramified at \(\mathfrak{p}_0\) and unramified at all other places of \(K\).}
+\end{stmt}
+
+\begin{proof}
+By the Chebotarev density theorem, infinitely many rational primes split completely in the Galois closure of \(\Omega(\mu_q, (\mathcal{O}_K^\times)^{1/q})\); pick such a \(p_0\) outside the finite excluded set. For \(\mathfrak{p}_0 \mid p_0\) in \(K\), we have \(\kappa(\mathfrak{p}_0) \cong \mathbb{F}_{p_0}\), \(q \mid (p_0 - 1)\), and \(\operatorname{im}(\mathcal{O}_K^\times) \subseteq (\kappa(\mathfrak{p}_0)^\times)^q\). In the ray class exact sequence \(1 \to \kappa(\mathfrak{p}_0)^\times / \operatorname{im}(\mathcal{O}_K^\times) \to \operatorname{Gal}(K(\mathfrak{p}_0)/K) \to \operatorname{Cl}(K) \to 1\), since \(q \nmid h_K = |\operatorname{Cl}(K)|\), the \(q\)-Sylow subgroup of \(\kappa(\mathfrak{p}_0)^\times / \operatorname{im}(\mathcal{O}_K^\times)\) splits off as a direct factor and surjects onto \(\mathbb{Z}/q\mathbb{Z}\), giving the desired \(M/K\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem B]
+Let \(p_0\), \(\mathfrak{p}_0 \mid p_0\), and \(M/K\) be as in Lemma 6.2, with \(U := \operatorname{Gal}(K_1/M)\), \(U' := \tau_1(U)\), and \(N := L_1^{U'}\). By Proposition 6.1(2), \(\mathcal{E} := \widetilde{M(\mu_\ell)} = \widetilde{N(\mu_\ell)}\). Set \(G_\Omega := \operatorname{Gal}(\Omega/\mathbb{Q})\), \(H_K := \operatorname{Gal}(\Omega/K)\), \(H_L := \operatorname{Gal}(\Omega/L)\), and \(V := \operatorname{Gal}(\mathcal{E}/\Omega)\).
+
+Because \(M/K\) is ramified only at \(\mathfrak{p}_0 \mid p_0\), \(\mathcal{E}/\Omega\) is unramified outside primes of \(\Omega\) above \(p_0\). Since \(N \cdot \Omega \subseteq \mathcal{E}\) and \(q \nmid [\Omega : \mathbb{Q}]\), \(N/L\) is unramified outside primes of \(L\) above \(p_0\). Moreover, since \(p_0 > q > C\), Corollary 5.3 gives \(\tau_1^{(q)}(I_{\mathfrak{p}'}^{(q)}) = I_{\Phi_{p_0}(\mathfrak{p}')}^{(q)}\) for every \(\mathfrak{p}' \mid p_0\) in \(K\). For \(\mathfrak{p}' \neq \mathfrak{p}_0\), \(I_{\mathfrak{p}'}^{(q)} \subseteq U^{(q)}\) implies \(I_{\Phi_{p_0}(\mathfrak{p}')}^{(q)} \subseteq (U')^{(q)}\), so \(N/L\) is unramified at \(\Phi_{p_0}(\mathfrak{p}')\). Because \(q \nmid h_L\) and \(q\) is odd, \(N/L\) cannot be everywhere unramified, so \(N/L\) is ramified at precisely the single prime \(\mathfrak{q}_0 := \Phi_{p_0}(\mathfrak{p}_0) \mid p_0\).
+
+Since \(p_0\) splits completely in \(\Omega\), \(G_\Omega\) acts simply transitively on the set \(\mathcal{S}_{p_0}(\Omega)\) of primes of \(\Omega\) above \(p_0\). Fix \(\mathfrak{P}_0 \in \mathcal{S}_{p_0}(\Omega)\) above \(\mathfrak{p}_0\). Because \(q \nmid [\Omega : \mathbb{Q}]\), \(M \cdot \Omega/\Omega\) is cyclic of prime degree \(q\) ramified precisely at the nonempty \(H_K\)-orbit \(H_K \cdot \mathfrak{P}_0\). Hence the conjugates \(g(M \cdot \Omega)\) (\(g H_K \in G_\Omega/H_K\)) are cyclic degree-\(q\) extensions of \(\Omega\) ramified at pairwise disjoint nonempty subsets \(g H_K \cdot \mathfrak{P}_0\) of \(\mathcal{S}_{p_0}(\Omega)\). In particular, no conjugate \(g(M \cdot \Omega)\) can lie in the compositum of the remaining conjugates (which is unramified at \(g H_K \cdot \mathfrak{P}_0\)), so these conjugates are linearly disjoint over \(\Omega\) and
+\[V = \operatorname{Gal}(\mathcal{E}/\Omega) \;\xrightarrow{\;\sim\;}\; \prod_{g H_K \in G_\Omega/H_K} \operatorname{Gal}\big(g(M \cdot \Omega)/\Omega\big) \;\cong\; \mathbb{F}_q^{G_\Omega/H_K}.\]
+For any \(g \in G_\Omega\), the inertia group \(I_{g(\mathfrak{P}_0)}(V) \subseteq V\) is the \(1\)-dimensional coordinate line \(\mathbb{F}_q \cdot e_{g H_K}\), so for all \(g_1, g_2 \in G_\Omega\),
+\[I_{g_1(\mathfrak{P}_0)}(V) = I_{g_2(\mathfrak{P}_0)}(V) \;\Longleftrightarrow\; g_1^{-1} g_2 \in H_K. \tag{6.1}\]
+Choosing \(\mathfrak{Q}_0 \in \mathcal{S}_{p_0}(\Omega)\) above \(\mathfrak{q}_0\) and the unique \(g_0 \in G_\Omega\) with \(\mathfrak{P}_0 = g_0(\mathfrak{Q}_0)\), the identical calculation for \(N/L\) gives
+\[I_{g_1(\mathfrak{P}_0)}(V) = I_{g_2(\mathfrak{P}_0)}(V) \;\Longleftrightarrow\; (g_1 g_0) H_L = (g_2 g_0) H_L \;\Longleftrightarrow\; g_1^{-1} g_2 \in g_0 H_L g_0^{-1}. \tag{6.2}\]
+Comparing (6.1) and (6.2) gives \(H_K = g_0 H_L g_0^{-1}\), whence \(K = \Omega^{H_K} = g_0(\Omega^{H_L}) = g_0(L) \cong L\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary C]
+Let \(\tau_3 : G_K^3 \xrightarrow{\sim} G_L^3\) be an isomorphism of profinite groups, inducing \(\tau_2 : G_K^2 \xrightarrow{\sim} G_L^2\) and \(\tau_1 : B_K \xrightarrow{\sim} B_L\). If \(r_2(K) \ge 1\), then Theorem B yields \(K \cong L\). Assume now that \(r_2(K) = 0\), so \(K\) is totally real; by Theorem A(1), \(L\) is also totally real with \(r_1(K) = r_1(L) = [K : \mathbb{Q}] = [L : \mathbb{Q}]\). Choose a quadratic character \(\chi \in V_2(K)\) with \(f_K(\chi) = r_1(K)\) (for instance, corresponding to \(M = K(\sqrt{-1})\)), and set \(U := \ker(\chi) \subset B_K\), \(M := K_1^U\), \(U' := \tau_1(U) \subset B_L\), and \(N := L_1^{U'}\). By Theorem A (eq. (2.4)), \(r_2(N) = r_2(M) = [K : \mathbb{Q}] \ge 1\), so \(r_1(N) = [N : \mathbb{Q}] - 2r_2(N) = 0\). Thus \(M\) and \(N\) are totally imaginary quadratic extensions of the totally real fields \(K\) and \(L\), respectively. In particular, \(K\) is the unique maximal totally real subfield of \(M\): if \(E_0 \subseteq M\) is any totally real subfield not contained in \(K\), then \(E_0 \cdot K = M\) (since \([M : K] = 2\)) would be generated by two subfields whose images under every complex embedding lie in \(\mathbb{R}\), contradicting \(r_1(M) = 0\). Symmetrically, \(L\) is the unique maximal totally real subfield of \(N\).
+
+Let \(\widetilde{U}_3 \subset G_K^3\) and \(\widetilde{U}'_3 \subset G_L^3\) be the preimages of \(U\) and \(U'\) under \(G_K^3 \twoheadrightarrow B_K\) and \(G_L^3 \twoheadrightarrow B_L\). Because \(M \subseteq K_1\), we have \(G_K^{[1]} \subseteq G_M\), whence \(G_K^{[2]} \subseteq G_M^{[1]}\) and \(G_K^{[3]} \subseteq G_M^{[2]}\). Therefore
+\[(\widetilde{U}_3)^2 = \widetilde{U}_3 / (\widetilde{U}_3)^{[2]} = (G_M / G_K^{[3]}) / (G_M^{[2]} / G_K^{[3]}) = G_M / G_M^{[2]} = G_M^2,\]
+and identically \((\widetilde{U}'_3)^2 = G_N^2\). Thus \(\tau_3\) induces a profinite isomorphism \(G_M^2 \xrightarrow{\sim} G_N^2\). Since \(r_2(M) \ge 1\), Theorem B produces a field isomorphism \(\phi : M \xrightarrow{\sim} N\). Because \(\phi\) must map the unique maximal totally real subfield of \(M\) onto that of \(N\), we have \(\phi(K) = L\), and hence \(K \cong L\).
+\end{proof}
+
+\section{\texorpdfstring{Concluding Remarks}{Concluding Remarks}}
+
+Theorem B draws a sharp structural boundary between \(2\)-step nilpotent quotients and \(2\)-step solvable (metabelian) quotients of absolute Galois groups of number fields: whereas Koymans and Pagano \cite{KP24} showed that maximal \(2\)-step nilpotent quotients fail to distinguish non-isomorphic imaginary quadratic fields, the maximal metabelian quotient \(G_K^2\) determines every non-totally-real number field up to isomorphism. By Theorem A, \(G_K^2\) also unconditionally distinguishes totally real fields from non-totally-real fields, and Theorem B covers every number field failing Leopoldt's conjecture at any odd prime \(\ell\). Together, Theorems A and B yield a direct CM-descent proof of the full \(3\)-step solvable Neukirch--Uchida theorem (Corollary C) that avoids the Dirichlet \(L\)-series characterization of \cite{CdSLMS19} (as does the alternative proof in \cite{ST22}). For totally real number fields satisfying Leopoldt's conjecture at all odd primes, \(\Gamma_\ell(K) \cong \mathbb{Z}_\ell\) has rank \(1\) for every odd \(\ell\), and Question 1 of \cite{ST22} remains open.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{CdSLMS19}
+
+\bibitem[AS13]{AS13} A. Angelakis and P. Stevenhagen, \emph{Imaginary quadratic fields with isomorphic abelian Galois groups}, in: ANTS X---Proceedings of the Tenth Algorithmic Number Theory Symposium, Open Book Ser. \textbf{1}, Math. Sci. Publ., Berkeley, CA, 2013, pp.~21--39.
+
+\bibitem[AT68]{AT68} E. Artin and J. Tate, \emph{Class Field Theory}, W. A. Benjamin, New York--Amsterdam, 1968.
+
+\bibitem[Bau16]{Bau16} M. Bauer, \emph{Zur Theorie der algebraischen Zahlk\"orper}, Math. Ann. \textbf{77} (1916), 353--356.
+
+\bibitem[CdSLMS19]{CdSLMS19} G. Cornelissen, B. de Smit, X. Li, M. Marcolli, and H. Smit, \emph{Characterization of global fields by Dirichlet \(L\)-series}, Res. Number Theory \textbf{5} (2019), Art. 7, 15 pp.
+
+\bibitem[Har79]{Har79} M. Harris, \emph{\(p\)-adic representations arising from descent on abelian varieties}, Compos. Math. \textbf{39} (1979), no. 2, 177--245.
+
+\bibitem[Iwa73]{Iwa73} K. Iwasawa, \emph{On \(\mathbb{Z}_\ell\)-extensions of algebraic number fields}, Ann. of Math. (2) \textbf{98} (1973), 246--326.
+
+\bibitem[KP24]{KP24} P. Koymans and C. Pagano, \emph{Two-step nilpotent extensions are not anabelian}, Math. Z. \textbf{306} (2024), Paper No.~31, 42 pp.
+
+\bibitem[Mas81]{Mas81} D. W. Masser, \emph{On polynomials and exponential polynomials in several complex variables}, Invent. Math. \textbf{63} (1981), no. 1, 81--95.
+
+\bibitem[Neu69a]{Neu69a} J. Neukirch, \emph{Kennzeichnung der \(p\)-adischen und der endlichen algebraischen Zahlk\"orper}, Invent. Math. \textbf{6} (1969), 296--314.
+
+\bibitem[Neu69b]{Neu69b} J. Neukirch, \emph{Kennzeichnung der endlich-algebraischen Zahlk\"orper durch die Galoisgruppe der maximal aufl\"osbaren Erweiterungen}, J. Reine Angew. Math. \textbf{238} (1969), 135--147.
+
+\bibitem[NSW08]{NSW08} J. Neukirch, A. Schmidt, and K. Wingberg, \emph{Cohomology of Number Fields}, 2nd ed., Grundlehren Math. Wiss. \textbf{323}, Springer, Berlin, 2008.
+
+\bibitem[Ona76]{Ona76} M. Onabe, \emph{On the isomorphisms of the Galois groups of the maximal abelian extensions of imaginary quadratic fields}, Natur. Sci. Rep.~Ochanomizu Univ. \textbf{27} (1976), no. 2, 155--161.
+
+\bibitem[ST22]{ST22} M. Sa\"{\i}di and A. Tamagawa, \emph{The \(m\)-step solvable anabelian geometry of number fields}, J. Reine Angew. Math. \textbf{789} (2022), 153--186.
+
+\bibitem[Uch76]{Uch76} K. Uchida, \emph{Isomorphisms of Galois groups}, J. Math. Soc. Japan \textbf{28} (1976), 617--620.
+
+\bibitem[Uch79]{Uch79} K. Uchida, \emph{Isomorphisms of Galois groups of solvably closed Galois extensions}, Tohoku Math. J. (2) \textbf{31} (1979), 359--362.
+
+\bibitem[Wal81]{Wal81} M. Waldschmidt, \emph{Transcendance et exponentielles en plusieurs variables}, Invent. Math. \textbf{63} (1981), no. 1, 97--127.
+
+\end{thebibliography}
+
+\end{document}

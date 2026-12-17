@@ -1,0 +1,40 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "MetabelianNU",
+  "definition_names": [],
+  "theorem_names": [
+    "MetabelianNU.lemma_2_1",
+    "MetabelianNU.cor_C_quotient",
+    "MetabelianNU.closedDerived_succ",
+    "MetabelianNU.lemma_2_1_topological",
+    "MetabelianNU.lemma_2_2_weight_separation",
+    "MetabelianNU.thm_A_r1_max",
+    "MetabelianNU.thm_A_hyperplane",
+    "MetabelianNU.thm_A_2",
+    "MetabelianNU.thm_A_degree",
+    "MetabelianNU.lemma_4_1",
+    "MetabelianNU.lemma_4_1_matrix",
+    "MetabelianNU.lemma_4_2_units",
+    "MetabelianNU.lemma_4_1_particular",
+    "MetabelianNU.lemma_4_2",
+    "MetabelianNU.lemma_4_3_2",
+    "MetabelianNU.thm_4_4_1_bound",
+    "MetabelianNU.thm_4_4_2_bound",
+    "MetabelianNU.lemma_5_1",
+    "MetabelianNU.lemma_5_1_covering",
+    "MetabelianNU.prop_5_2_compactness",
+    "MetabelianNU.prop_5_2",
+    "MetabelianNU.lemma_6_2_cyclic",
+    "MetabelianNU.lemma_6_2_group",
+    "MetabelianNU.thm_B_final",
+    "MetabelianNU.cor_C_signature",
+    "MetabelianNU.cor_C_max_real",
+    "MetabelianNU.cor_C_descent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
