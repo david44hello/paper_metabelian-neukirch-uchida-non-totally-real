@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-23 16:31:33 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 2a758617705993a0231e6aa154871949e3c13985452df91b13d239af6584a69b
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-23 16:31:32 UTC (signed by DigiCert, serial 0xFE8BE9886651438102E2BC039383C0D6; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-23 16:31 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981332 at 2026-12-23 18:01:27 UTC (block hash 0000000000000000000002a5beb1e48824d5019623462edd12c3b82c582758c0; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -23,8 +23,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 2a758617705993a0231e6aa154871949e3c13985452df91b13d239af6584a69b) at 2026-12-23 16:31:32 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): metabelian_neukirch_uchida_non_totally_real_v2_frozen.pdf.tsr certifies metabelian_neukirch_uchida_non_totally_real_v2_frozen.pdf (SHA-256 80feace353a135c08ddb40f9cd9df168bfcb9dcfe076109f4dff2208bcd53f90) at 2026-12-23 16:31:32 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 2a758617705993a0231e6aa154871949e3c13985452df91b13d239af6584a69b) — Pending Bitcoin confirmation — submitted 2026-12-23 16:31 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): metabelian_neukirch_uchida_non_totally_real_v2_frozen.pdf.ots certifies metabelian_neukirch_uchida_non_totally_real_v2_frozen.pdf (SHA-256 80feace353a135c08ddb40f9cd9df168bfcb9dcfe076109f4dff2208bcd53f90) — Pending Bitcoin confirmation — submitted 2026-12-23 16:31 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 2a758617705993a0231e6aa154871949e3c13985452df91b13d239af6584a69b) — Confirmed in Bitcoin block #981332 at 2026-12-23 18:01:27 UTC (block 0000000000000000000002a5beb1e48824d5019623462edd12c3b82c582758c0).
+- OpenTimestamps (.ots): metabelian_neukirch_uchida_non_totally_real_v2_frozen.pdf.ots certifies metabelian_neukirch_uchida_non_totally_real_v2_frozen.pdf (SHA-256 80feace353a135c08ddb40f9cd9df168bfcb9dcfe076109f4dff2208bcd53f90) — Confirmed in Bitcoin block #981332 at 2026-12-23 18:01:27 UTC (block 0000000000000000000002a5beb1e48824d5019623462edd12c3b82c582758c0).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
